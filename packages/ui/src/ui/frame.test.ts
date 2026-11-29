@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { byId, nodeOf, texts, walk } from "@wyattjoh/herdr-dev/test/renderer";
+import { MENU } from "../menu-metrics";
 import { THEME as t } from "../test/theme";
 import { button } from "./controls";
 import { crumb, crumbBand, crumbPicker, titleRow } from "./crumbs";
@@ -144,7 +145,38 @@ describe("chrome", () => {
     byId(picker, "project-Beta")!.click!(undefined, undefined);
     byId(picker, "project-all")!.click!(undefined, undefined);
     expect(picked).toEqual(["alpha-uuid", "Beta", undefined]);
-    expect(byId(picker, "project-list")!.styles).toMatchObject({ w: 260, max_h: 7 * 26 });
+    expect(byId(picker, "project-list")!.styles).toMatchObject({ w: 320, max_h: 12 * 32 });
+  });
+  test("the crumb picker filters choices but keeps the chosen crumb from all choices", () => {
+    const picker = crumbPicker(t, {
+      id: "project",
+      any: "All projects",
+      choices: [
+        { name: "Alpha", key: "alpha" },
+        { name: "Beta", key: "beta" },
+      ],
+      chosen: "beta",
+      open: true,
+      current: false,
+      browse: () => {},
+      pick: () => {},
+      setOpen: () => {},
+      search: { input: {} as import("gpui-base").InputState, query: "ALP", context: "projects" },
+    });
+    expect(texts(byId(picker, "project-crumb"))).toEqual(["Beta"]);
+    expect(byId(picker, "project-alpha")).toBeDefined();
+    expect(byId(picker, "project-beta")).toBeUndefined();
+    expect(byId(picker, "project-all")).toBeDefined();
+    expect(texts(picker)).toContain("Beta");
+    const list = byId(picker, "project-list")!;
+    expect(list.styles).toMatchObject({
+      w: 320,
+      max_h: 12 * 32 + MENU.inputHeight,
+    });
+    expect(list.children.map((child) => (typeof child === "string" ? child : child.kind))).toEqual([
+      "div",
+      "v_flex",
+    ]);
   });
   test("the title row puts the identifier before the title", () => {
     expect(texts(titleRow(t, { title: "Fix it", identifier: "T-1" }))).toEqual(["T-1", "Fix it"]);
