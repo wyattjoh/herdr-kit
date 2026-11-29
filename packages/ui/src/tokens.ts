@@ -224,8 +224,9 @@ export const PROGRESS = {
  * A breadcrumb's dropdown list.
  */
 export const PICKER = {
-  rows: 7,
-  width: 260,
+  rows: 12,
+  optionHeight: 32,
+  width: 320,
   radius: 6,
   optionPaddingX: 8,
   optionGap: 6,

@@ -4,7 +4,7 @@ A Bun workspace for shared tools used by Herdr mod projects.
 
 ## Packages
 
-- [`@wyattjoh/herdr-ui`](packages/ui/README.md) — domain-neutral visual components, theme tokens, icon assets, and pure helpers for Herdr mods. Its package name, version line, exports, published files, and runtime behavior remain unchanged.
+- [`@wyattjoh/herdr-ui`](packages/ui/README.md) — domain-neutral visual components, theme tokens, icon assets, and pure helpers for Herdr mods. Its package name, exports, and published files remain stable; release-please manages version changes. New UI behavior and public APIs are documented in the package README.
 - [`@wyattjoh/herdr-dev`](packages/dev/README.md) — development-only tooling: the serialized, load-aware `herdr-app check` runner, its content-hash cache, and shared renderer test doubles. It is not a mod runtime dependency.
 - `packages/runtime` is planned, but does not exist yet.
 

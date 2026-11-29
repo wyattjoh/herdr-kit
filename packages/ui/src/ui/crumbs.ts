@@ -1,10 +1,12 @@
 // The breadcrumb band and the page title row under it.
 import { div, svg, type Context, type Element } from "gpui-kit";
-import { h_flex, Popover, v_flex } from "gpui-base";
+import { h_flex, Popover, type InputState, v_flex } from "gpui-base";
 import { HERDR_ICONS } from "../icons";
+import { MENU } from "../menu-metrics";
 import { CRUMB, PANEL, PICKER, TEXT, TITLE } from "../tokens";
 import { BUTTON_STYLE } from "../toolbar";
 import { foldChevron } from "./cards";
+import { menuInput } from "./menu";
 import { dataColor } from "./data-color";
 import { letThrough, type Hold, type Theme } from "./theme";
 
@@ -156,6 +158,12 @@ export type CrumbPickerOptions = {
    */
   switchTooltip?: string;
   hold?: Hold;
+  /**
+   * Optional search field. The caller owns its state (and can initialize it with a placeholder,
+   * such as `InputState.new({ placeholder: "Search…" })`); query filters rows without changing the
+   * chosen label, which is always resolved from the full choices list.
+   */
+  search?: { input: InputState; query: string; context: string };
 };
 
 const optionIcon = (t: Theme, option: PickerOption): Element =>
@@ -176,11 +184,16 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
   const keyOf = (choice: PickerOption | undefined) => choice?.key ?? choice?.name;
   const chosen = options.choices.find((choice) => keyOf(choice) === options.chosen);
   const chosenName = chosen?.name ?? options.any;
+  const query = options.search?.query.trim().toLocaleLowerCase();
+  const visibleChoices =
+    query === undefined || query === ""
+      ? options.choices
+      : options.choices.filter((choice) => choice.name.toLocaleLowerCase().includes(query));
   const option = (choice: PickerOption | undefined) => {
     const isChosen = keyOf(choice) === keyOf(chosen);
     return h_flex()
       .id(`${options.id}-${keyOf(choice) ?? "all"}`)
-      .h(BUTTON_STYLE.height)
+      .h(PICKER.optionHeight)
       .flex_none()
       .px(PICKER.optionPaddingX)
       .gap(PICKER.optionGap)
@@ -239,14 +252,26 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
           v_flex()
             .id(`${options.id}-list`)
             .w(PICKER.width)
-            .max_h(PICKER.rows * BUTTON_STYLE.height)
-            .overflow_y_scroll()
+            .max_h(
+              PICKER.rows * PICKER.optionHeight +
+                (options.search === undefined ? 0 : MENU.inputHeight),
+            )
             .rounded(PICKER.radius)
             .border_1()
             .border_color(t.input)
             .bg(t.popover)
-            .child(option(undefined))
-            .children(options.choices.map(option)),
+            .when(options.search !== undefined, (el) =>
+              el.child(
+                menuInput(t, options.search!.input, options.search!.context, MENU.inputHeight),
+              ),
+            )
+            .child(
+              v_flex()
+                .max_h(PICKER.rows * PICKER.optionHeight)
+                .overflow_y_scroll()
+                .child(option(undefined))
+                .children(visibleChoices.map(option)),
+            ),
         ),
     );
 }
