@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.8.0...ui-v0.9.0) (2026-11-29)
+
+
+### Features
+
+* **ui:** add searchable, expanded breadcrumb pickers ([f1f7e6e](https://github.com/wyattjoh/herdr-kit/commit/f1f7e6e0a6c780352459365a86ec2d0fe8d9c0c5))
+
 ## [0.8.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.7.0...ui-v0.8.0) (2026-11-20)
 
 
