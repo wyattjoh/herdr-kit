@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.9.0...ui-v0.10.0) (2026-12-03)
+
+
+### Features
+
+* **ui:** darken card bodies against the panel ([7df7840](https://github.com/wyattjoh/herdr-kit/commit/7df7840370ec28a137d60c29bbb982868deb5fca))
+
 ## [0.9.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.8.0...ui-v0.9.0) (2026-11-29)
 
 
