@@ -94,6 +94,8 @@ export const CRUMB = {
  */
 export const CARD = {
   radius: 8,
+  /** Surface shading that lands on mantle in Catppuccin Mocha. */
+  fillShade: 0.2,
   /**
    * The radius a band painted in a card's corner rounds itself to: one less than the card's, so
    * it sits inside the 1px outline.

@@ -20,6 +20,23 @@ export function hexColor(color: string): readonly [number, number, number, numbe
 }
 
 /**
+ * Shades a GPUI hex color toward black without changing its alpha.
+ * @param color A `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` color.
+ * @param amount The fraction of each RGB channel to remove, clamped to 0–1.
+ * @returns A long hex color with the original alpha if present, or the original color for
+ *   unrecognized values or a no-op amount.
+ */
+export function darken(color: `#${string}`, amount: number): `#${string}` {
+  const channels = hexColor(color);
+  if (!channels || amount <= 0 || Number.isNaN(amount)) return color;
+  const scale = 1 - Math.min(amount, 1);
+  const byte = (value: number) => Math.round(value).toString(16).padStart(2, "0");
+  const [r, g, b, alpha] = channels;
+  const suffix = color.length === 5 || color.length === 9 ? byte(alpha * 255) : "";
+  return `#${byte(r * scale)}${byte(g * scale)}${byte(b * scale)}${suffix}`;
+}
+
+/**
  * Resolves the opaque paint a translucent color shows over a backing color.
  * @param canvas The color on top, including its optional alpha.
  * @param surface The paint behind it; only its RGB channels count.

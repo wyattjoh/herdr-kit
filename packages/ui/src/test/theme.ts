@@ -1,14 +1,15 @@
 import type { Theme } from "../ui/theme";
 
 const colors: Record<string, string> = {
-  chrome: "#171717",
+  chrome: "#141414",
   muted: "#a3a3a3",
   hover: "#262626",
   dim: "#737373",
   accent: "#3b82f6",
-  surface: "#1f1f1f",
+  surface: "#1e1e2e",
   foreground: "#f5f5f5",
-  canvas: "#111111",
+  background: "#1f1f1f",
+  canvas: "#1f1f1f",
   input: "#404040",
   popover: "#292929",
   ansi1: "#ef4444",

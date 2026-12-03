@@ -2,9 +2,9 @@
 // control below to reveal or re-collapse it.
 import { div, type Color, type Context, type Element } from "gpui-kit";
 import { h_flex, TextView, v_flex } from "gpui-base";
-import { opaqueOver } from "../color";
+import { darken, opaqueOver } from "../color";
 import { HERDR_ICONS } from "../icons";
-import { DOCUMENT, TEXT } from "../tokens";
+import { CARD, DOCUMENT, TEXT } from "../tokens";
 import { card, cardBody, cardHeader, cardNote, cardSection } from "./cards";
 import { button } from "./controls";
 import type { Theme } from "./theme";
@@ -19,7 +19,7 @@ import type { Theme } from "./theme";
  * @returns The fade, absolute over its parent.
  */
 export function documentFade(t: Theme, id: string, surface: Color): Element {
-  const background = opaqueOver(t.canvas, surface) as Color;
+  const background = opaqueOver(darken(t.surface, CARD.fillShade), surface) as Color;
   const bandHeight = DOCUMENT.fadeHeight / DOCUMENT.fadeOpacities.length;
   return v_flex()
     .id(id)
