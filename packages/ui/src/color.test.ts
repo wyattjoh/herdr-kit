@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { hexColor, opaqueOver, tint } from "./color";
+import { darken, hexColor, opaqueOver, tint } from "./color";
 
 describe("hexColor", () => {
   test("parses every hex length", () => {
@@ -9,6 +9,24 @@ describe("hexColor", () => {
   test("rejects non-hex", () => {
     expect(hexColor("red")).toBeUndefined();
     expect(hexColor("#12345")).toBeUndefined();
+  });
+});
+
+describe("darken", () => {
+  test("shades the panel color without adding alpha", () => {
+    expect(darken("#1E1E2E", 0.2)).toBe("#181825");
+  });
+  test("preserves alpha in long and short hex colors", () => {
+    expect(darken("#8040207F", 0.5)).toBe("#4020107f");
+    expect(darken("#8427", 0.5)).toBe("#44221177");
+    expect(darken("#842", 0.5)).toBe("#442211");
+    expect(darken("#8420", 0.5)).toBe("#44221100");
+  });
+  test("clamps the amount and leaves unrecognized colors untouched", () => {
+    expect(darken("#842", -1)).toBe("#842");
+    expect(darken("#842", NaN)).toBe("#842");
+    expect(darken("#842f", 2)).toBe("#000000ff");
+    expect(darken("#bad-role", 0.2)).toBe("#bad-role");
   });
 });
 

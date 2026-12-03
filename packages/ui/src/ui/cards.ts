@@ -4,6 +4,7 @@
 // itself.
 import { div, svg, type Color, type Context, type Element } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
+import { darken } from "../color";
 import { HERDR_ICONS } from "../icons";
 import { CARD, FOLD_MOTION, PROGRESS, ROW, STATE, TEXT, TONES } from "../tokens";
 import { role, type Theme } from "./theme";
@@ -18,7 +19,7 @@ import { role, type Theme } from "./theme";
 export const cardLine = (t: Theme): Color => t.input;
 
 /**
- * A bordered card on `canvas`, so its body and rows take that color with its rounded corners.
+ * A bordered card shaded from the panel surface, so its body and rows share the same fill.
  * @param t The theme.
  * @param id The card's id.
  * @returns The card; add a body or groups as children.
@@ -27,7 +28,7 @@ export const card = (t: Theme, id: string): Element =>
   v_flex()
     .id(id)
     .flex_none()
-    .bg(t.canvas)
+    .bg(darken(t.surface, CARD.fillShade))
     .border(1)
     .border_color(cardLine(t))
     .rounded(CARD.radius)

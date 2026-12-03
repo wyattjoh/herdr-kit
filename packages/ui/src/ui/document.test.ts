@@ -14,7 +14,9 @@ describe("documentCard", () => {
       toggle: () => {},
     });
     expect(byId(doc, "document-preview-spec-1")!.styles.max_h).toBe(120);
-    expect(byId(doc, "document-fade-spec-1")!.children).toHaveLength(16);
+    const fade = byId(doc, "document-fade-spec-1")!;
+    expect(fade.children).toHaveLength(16);
+    expect(fade.children[0]?.styles.bg).toBe("#181825");
     expect(
       texts(
         documentCard(t, {

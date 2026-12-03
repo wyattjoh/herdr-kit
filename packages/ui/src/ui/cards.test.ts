@@ -17,9 +17,9 @@ const interactive = (element: unknown) =>
   nodeOf(element).calls.filter((call) => INTERACTIVE.includes(call));
 
 describe("listing", () => {
-  test("a card is a bordered canvas", () => {
+  test("a card shades the panel surface and keeps its existing outline", () => {
     expect(nodeOf(card(t, "c")).styles).toMatchObject({
-      bg: t.canvas,
+      bg: "#181825",
       border: 1,
       border_color: t.input,
       rounded: 8,
