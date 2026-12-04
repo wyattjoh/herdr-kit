@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/wyattjoh/herdr-kit/compare/dev-v0.2.0...dev-v0.3.0) (2026-12-04)
+
+
+### Features
+
+* **dev:** mock gpui-base Switch in renderer ([8aa6108](https://github.com/wyattjoh/herdr-kit/commit/8aa610829d5c853fadb41bd9275b641c9fcd015c))
+
 ## [0.2.0](https://github.com/wyattjoh/herdr-kit/compare/dev-v0.1.0...dev-v0.2.0) (2026-11-19)
 
 
