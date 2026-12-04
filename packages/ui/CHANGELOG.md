@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.10.0...ui-v0.11.0) (2026-12-04)
+
+
+### Features
+
+* **ui:** add a ghost button style ([88d486a](https://github.com/wyattjoh/herdr-kit/commit/88d486a9fd431f8daecccc61f21f86e9a61466f8))
+* **ui:** add a trailing slot to menu rows ([9c39afc](https://github.com/wyattjoh/herdr-kit/commit/9c39afcd43acbc0dcb4c5f03b2d711ae8e76ef56))
+* **ui:** add bordered button variants and trailing icons ([27f3db9](https://github.com/wyattjoh/herdr-kit/commit/27f3db9f4ebce6c0a3af0fd72091326ab510ccef))
+* **ui:** add settings and bundle three Lucide icons ([d746378](https://github.com/wyattjoh/herdr-kit/commit/d74637889ab08fc6e71c51cb2860f03f03d32915))
+* **ui:** add switch and input controls and export color dots ([baad165](https://github.com/wyattjoh/herdr-kit/commit/baad1655ff8393071f7ed92e738a8b5dcf26e6c9))
+* **ui:** allow tone lines to wrap ([c5ba4f4](https://github.com/wyattjoh/herdr-kit/commit/c5ba4f4e4c5a2b92207e3454bd81b705a6d915bc))
+* **ui:** share popover menus and scroll lists with crumb pickers ([6c5413d](https://github.com/wyattjoh/herdr-kit/commit/6c5413d4b94e0b5f641cc5600e961dbb32c292f5))
+* **ui:** support toned label chips and plain text tags ([21e84e2](https://github.com/wyattjoh/herdr-kit/commit/21e84e25848981ef576684e7153f4c6d881f05cb))
+
 ## [0.10.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.9.0...ui-v0.10.0) (2026-12-03)
 
 
