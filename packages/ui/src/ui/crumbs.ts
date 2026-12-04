@@ -1,12 +1,13 @@
 // The breadcrumb band and the page title row under it.
 import { div, svg, type Context, type Element } from "gpui-kit";
-import { h_flex, Popover, type InputState, v_flex } from "gpui-base";
+import { h_flex, type InputState, v_flex } from "gpui-base";
 import { HERDR_ICONS } from "../icons";
 import { MENU } from "../menu-metrics";
 import { CRUMB, PANEL, PICKER, TEXT, TITLE } from "../tokens";
 import { BUTTON_STYLE } from "../toolbar";
 import { foldChevron } from "./cards";
 import { menuInput } from "./menu";
+import { menuPopover, menuScrollList } from "./popover";
 import { dataColor } from "./data-color";
 import { letThrough, type Hold, type Theme } from "./theme";
 
@@ -124,7 +125,8 @@ export type PickerOption = {
 export type CrumbPickerOptions = {
   /**
    * The picker's id; its parts are `<id>-crumb`, `<id>-chevron`, `<id>-popover`,
-   * `<id>-list` and `<id>-<choice key>` (the name by default; `<id>-all` for the "any" row).
+   * `<id>-list`, `<id>-rows` and `<id>-<choice key>` (the name by default;
+   * `<id>-all` for the "any" row).
    */
   id: string;
   /**
@@ -184,11 +186,6 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
   const keyOf = (choice: PickerOption | undefined) => choice?.key ?? choice?.name;
   const chosen = options.choices.find((choice) => keyOf(choice) === options.chosen);
   const chosenName = chosen?.name ?? options.any;
-  const query = options.search?.query.trim().toLocaleLowerCase();
-  const visibleChoices =
-    query === undefined || query === ""
-      ? options.choices
-      : options.choices.filter((choice) => choice.name.toLocaleLowerCase().includes(query));
   const option = (choice: PickerOption | undefined) => {
     const isChosen = keyOf(choice) === keyOf(chosen);
     return h_flex()
@@ -243,13 +240,19 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
     .min_w_0()
     .child(label)
     .child(
-      Popover.new(`${options.id}-popover`)
-        .open(options.open)
-        .anchor("top_left")
-        .on_open_change((open, cx) => options.setOpen(open, cx))
-        .trigger(chevron)
-        .content(
-          v_flex()
+      menuPopover({
+        id: `${options.id}-popover`,
+        open: options.open,
+        anchor: "top_left",
+        onOpenChange: (open, cx) => options.setOpen(open, cx),
+        trigger: chevron,
+        menu: () => {
+          const query = options.search?.query.trim().toLocaleLowerCase();
+          const visibleChoices =
+            query === undefined || query === ""
+              ? options.choices
+              : options.choices.filter((choice) => choice.name.toLocaleLowerCase().includes(query));
+          return v_flex()
             .id(`${options.id}-list`)
             .w(PICKER.width)
             .max_h(
@@ -266,13 +269,13 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
               ),
             )
             .child(
-              v_flex()
-                .max_h(PICKER.rows * PICKER.optionHeight)
-                .overflow_y_scroll()
-                .child(option(undefined))
-                .children(visibleChoices.map(option)),
-            ),
-        ),
+              menuScrollList(`${options.id}-rows`, PICKER.rows * PICKER.optionHeight, [
+                option(undefined),
+                ...visibleChoices.map(option),
+              ]),
+            );
+        },
+      }),
     );
 }
 

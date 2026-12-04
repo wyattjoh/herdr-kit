@@ -11,6 +11,7 @@ export * from "./ui/fields";
 export * from "./ui/frame";
 export * from "./ui/menu";
 export * from "./ui/metadata";
+export * from "./ui/popover";
 export * from "./ui/scroll";
 export * from "./ui/skeleton";
 export * from "./ui/states";

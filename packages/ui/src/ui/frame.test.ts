@@ -146,6 +146,9 @@ describe("chrome", () => {
     byId(picker, "project-all")!.click!(undefined, undefined);
     expect(picked).toEqual(["alpha-uuid", "Beta", undefined]);
     expect(byId(picker, "project-list")!.styles).toMatchObject({ w: 320, max_h: 12 * 32 });
+    const rows = byId(picker, "project-rows")!;
+    expect(rows.styles.max_h).toBe(12 * 32);
+    expect(rows.calls).toContain("overflow_y_scroll");
   });
   test("the crumb picker filters choices but keeps the chosen crumb from all choices", () => {
     const picker = crumbPicker(t, {
