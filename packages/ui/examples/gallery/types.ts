@@ -15,4 +15,5 @@ export type GalleryState = {
   applied: Set<string>;
   shown: boolean;
   search: InputState | undefined;
+  field: InputState | undefined;
 };

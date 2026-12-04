@@ -1,11 +1,15 @@
 import type { Context, Element } from "gpui-kit";
+import { Input, type InputState } from "gpui-base";
 import {
   card,
   cardHeader,
   cardItem,
   cardSection,
   chipRow,
+  colorDot,
+  inputField,
   labelChip,
+  switchControl,
   toggleChip,
   togglePill,
   HERDR_ICONS,
@@ -20,14 +24,21 @@ export function labels(options: {
   t: Theme;
   applied: ReadonlySet<string>;
   shown: boolean;
+  field: InputState | undefined;
   onToggleLabel(name: string, cx: Context): void;
   onTogglePill(cx: Context): void;
 }): Element {
-  const { t, applied, shown, onToggleLabel, onTogglePill } = options;
+  const { t, applied, shown, field, onToggleLabel, onTogglePill } = options;
   return cardSection(
     cardHeader(t, "labels-header", "Labels"),
     card(t, "labels").child(
       cardItem(t, "labels-body", true)
+        .child(
+          inputField(t, {
+            id: "gallery-field",
+            input: field === undefined ? undefined : Input.new(field).w_full(),
+          }),
+        )
         .child(
           chipRow([
             ...["bug", "docs"].map((name) =>
@@ -64,6 +75,13 @@ export function labels(options: {
         )
         .child(
           chipRow([
+            switchControl(t, {
+              id: "gallery-ci-switch",
+              label: "Show CI",
+              checked: shown,
+              onChange: (_checked, cx) => onTogglePill(cx),
+            }),
+            colorDot(shown ? t.ansi2 : t.dim),
             togglePill(t, {
               id: "pill",
               label: "CI",

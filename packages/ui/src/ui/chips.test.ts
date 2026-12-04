@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { nodeOf, texts, walk } from "@wyattjoh/herdr-dev/test/renderer";
 import { THEME as t } from "../test/theme";
-import { countChip, labelChip, toggleChip } from "./chips";
+import { colorDot, countChip, labelChip, toggleChip } from "./chips";
 
 const visibleTree = (element: unknown) =>
   walk(element).map(({ kind, children, styles, calls, hoverStyles }) => ({
@@ -13,6 +13,11 @@ const visibleTree = (element: unknown) =>
   }));
 
 describe("chips", () => {
+  test("a dot is a non-shrinking circle in the supplied color", () => {
+    const node = nodeOf(colorDot(t.ansi1, 10));
+    expect(node.styles).toMatchObject({ size: 10, rounded: 5, bg: t.ansi1 });
+    expect(node.calls).toContain("flex_none");
+  });
   test("a text tag needs no icon or chip fill", () => {
     const node = nodeOf(
       labelChip(t, { id: "default", label: "Default", tone: t.accent, plain: true }),

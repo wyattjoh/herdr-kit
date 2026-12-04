@@ -28,9 +28,11 @@ export default class Gallery extends View {
   private applied = new Set<string>(["bug"]);
   private shown = false;
   private search: InputState | undefined;
+  private field: InputState | undefined;
 
   init(_props: unknown, _cx: AsyncContext): void {
     this.search = InputState.new({ placeholder: "Search" });
+    this.field = InputState.new({ placeholder: "Filter labels" });
   }
 
   private changeState(cx: Context, change: () => void): void {
@@ -53,6 +55,7 @@ export default class Gallery extends View {
         applied: this.applied,
         shown: this.shown,
         search: this.search,
+        field: this.field,
       },
       onTab: (tab, cx) => this.changeState(cx, () => (this.tab = tab)),
       onToggleDocument: (cx) => this.changeState(cx, () => (this.document = !this.document)),

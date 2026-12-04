@@ -88,6 +88,19 @@ export function labelChip(t: Theme, options: LabelChipOptions): Element {
 }
 
 /**
+ * A fixed-size circular mark in a caller-supplied color.
+ * @param color The dot's fill.
+ * @param size The diameter in px.
+ * @returns The dot.
+ */
+export const colorDot = (color: Color, size: number = CHIP.dotSize): Element =>
+  div()
+    .size(size)
+    .flex_none()
+    .rounded(size / 2)
+    .bg(color);
+
+/**
  * What a {@link toggleChip} shows and does.
  */
 export type ToggleChipOptions = {
@@ -149,15 +162,7 @@ export function toggleChip(t: Theme, options: ToggleChipOptions): Element {
         .text_color(onClick === undefined ? t.dim : t.muted),
     )
     .when(onClick !== undefined, (chip) => pressable(chip, onClick, t.hover))
-    .when(color !== undefined, (chip) =>
-      chip.child(
-        div()
-          .size(CHIP.dotSize)
-          .flex_none()
-          .rounded(CHIP.dotSize / 2)
-          .bg(color as Color),
-      ),
-    )
+    .when(color !== undefined, (chip) => chip.child(colorDot(color as Color)))
     .child(
       div()
         .min_w_0()
