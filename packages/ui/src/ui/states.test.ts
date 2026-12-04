@@ -60,6 +60,15 @@ describe("stateBlock and errorState", () => {
 });
 
 describe("toneLine", () => {
+  test("wraps even when a tooltip is supplied", () => {
+    const node = walk(
+      toneLine(t, "warning", "Some results are stale.", "Last scan failed.", { wrap: true }),
+    )[0]!;
+    expect(node.calls).toContain("whitespace_normal");
+    expect(node.calls).not.toContain("truncate");
+    expect(node.styles.tooltip).toBe("Last scan failed.");
+    expect(texts(node)).toEqual(["Some results are stale."]);
+  });
   test("uses tone roles and adds a tooltip only for a shortened notice", () => {
     const warning = toneLine(t, "warning", "Cached results", "Showing the previous scan.");
     expect(walk(warning)[0]!.styles).toMatchObject({

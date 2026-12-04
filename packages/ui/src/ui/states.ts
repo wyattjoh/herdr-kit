@@ -104,11 +104,12 @@ export const loadingState = (
 ): Element => stateBlock(t, detail === undefined ? { title } : { title, detail });
 
 /**
- * A single-line message in a semantic tone, such as a warning or failure notice.
+ * A message in a semantic tone, such as a warning or failure notice.
  * @param t The theme.
  * @param tone The line's tone.
  * @param text The message.
- * @param tooltip The full message when the visible line may be truncated.
+ * @param tooltip An optional full or supplemental message. Without wrapping this also enables truncation.
+ * @param options Whether to wrap the visible message instead of truncating it.
  * @returns The tone-colored line.
  */
 export const toneLine = (
@@ -116,11 +117,14 @@ export const toneLine = (
   tone: Tone,
   text: string,
   tooltip: string | undefined = undefined,
+  options: { wrap?: boolean } = {},
 ): Element =>
   div()
     .flex_none()
     .min_w(0)
     .text_size(TEXT.label)
     .text_color(role(t, TONES[tone]))
-    .when(tooltip !== undefined, (line) => line.truncate().tooltip(tooltip!))
+    .when(options.wrap === true, (line) => line.whitespace_normal())
+    .when(tooltip !== undefined && options.wrap !== true, (line) => line.truncate())
+    .when(tooltip !== undefined, (line) => line.tooltip(tooltip!))
     .child(text);
