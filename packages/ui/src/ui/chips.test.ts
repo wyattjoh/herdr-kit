@@ -13,6 +13,27 @@ const visibleTree = (element: unknown) =>
   }));
 
 describe("chips", () => {
+  test("a text tag needs no icon or chip fill", () => {
+    const node = nodeOf(
+      labelChip(t, { id: "default", label: "Default", tone: t.accent, plain: true }),
+    );
+    expect(node.styles).toMatchObject({ text_color: t.accent, tooltip: "Default" });
+    expect(node.styles.bg).toBeUndefined();
+    expect(node.children).toEqual(["Default"]);
+  });
+  test("a toned chip colors its foreground but allows a separate icon color", () => {
+    const chip = labelChip(t, { id: "release", label: "Release", icon: "tag.svg", tone: t.accent });
+    const override = labelChip(t, {
+      id: "release",
+      label: "Release",
+      icon: "tag.svg",
+      tone: t.accent,
+      color: t.ansi1,
+    });
+    expect(nodeOf(chip).styles.text_color).toBe(t.accent);
+    expect(walk(chip).find((node) => node.kind === "svg")?.styles.text_color).toBe(t.accent);
+    expect(walk(override).find((node) => node.kind === "svg")?.styles.text_color).toBe(t.ansi1);
+  });
   test("a count chip tints its background", () => {
     expect(
       nodeOf(countChip({ id: "b", count: 2, icon: "x.svg", color: "#ff0000", tooltip: "2" })).styles

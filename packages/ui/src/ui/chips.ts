@@ -3,7 +3,7 @@
 import { div, svg, type Color, type Context, type Element } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { tint } from "../color";
-import { CHIP } from "../tokens";
+import { CHIP, TEXT } from "../tokens";
 import { dataColor } from "./data-color";
 import { pressable } from "./press";
 import type { Theme } from "./theme";
@@ -29,13 +29,21 @@ export type LabelChipOptions = {
   id: string;
   label: string;
   /**
-   * The icon's `svg()` path.
+   * The optional icon's `svg()` path.
    */
-  icon: string;
+  icon?: string;
   /**
-   * The icon's color (data, such as a label's color); when omitted, `muted`.
+   * The icon's color (data, such as a label's color); falls back to the tone or `muted`.
    */
   color?: string;
+  /**
+   * The text color and default icon color.
+   */
+  tone?: Color;
+  /**
+   * Draws a bare text tag without the raised fill and padding.
+   */
+  plain?: boolean;
   /**
    * The tooltip and accessibility label; default the label.
    */
@@ -43,33 +51,40 @@ export type LabelChipOptions = {
 };
 
 /**
- * A label chip: an icon in the label's color and its truncating name on `raised`.
+ * A label chip or plain text tag, with an optional icon and tone.
  * @param t The theme.
  * @param options What it shows.
  * @returns The chip.
  */
 export function labelChip(t: Theme, options: LabelChipOptions): Element {
+  const { icon, tone, plain = false } = options;
   const caption = options.caption ?? options.label;
   return h_flex()
     .id(options.id)
-    .h(CHIP.height)
-    .max_w(CHIP.maxWidth)
-    .min_w_0()
-    .px(CHIP.paddingX)
-    .gap(CHIP.gap)
-    .rounded(CHIP.radius)
-    .bg(t.raised)
-    .text_size(CHIP.textSize)
-    .text_color(t.foreground)
+    .when(plain, (el) => el.flex_none().items_center().gap(CHIP.gap))
+    .when(!plain, (el) =>
+      el
+        .h(CHIP.height)
+        .max_w(CHIP.maxWidth)
+        .min_w_0()
+        .px(CHIP.paddingX)
+        .gap(CHIP.gap)
+        .rounded(CHIP.radius)
+        .bg(t.raised),
+    )
+    .text_size(plain ? TEXT.label : CHIP.textSize)
+    .text_color(tone ?? t.foreground)
     .tooltip(caption)
     .accessibility_label(caption)
-    .child(
-      svg(options.icon)
-        .size(CHIP.iconSize)
-        .flex_none()
-        .text_color(dataColor(options.color, t.muted)),
+    .when(icon !== undefined, (el) =>
+      el.child(
+        svg(icon!)
+          .size(CHIP.iconSize)
+          .flex_none()
+          .text_color(dataColor(options.color, tone ?? t.muted)),
+      ),
     )
-    .child(div().min_w_0().truncate().child(options.label));
+    .child(plain ? options.label : div().min_w_0().truncate().child(options.label));
 }
 
 /**
