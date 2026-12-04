@@ -16,6 +16,9 @@ export type ButtonStyle = {
   radius: number;
   textSize: number;
   iconSize: number;
+  /**
+   * A theme role, or `"transparent"` for no resting fill.
+   */
   background: string;
   text: string;
   hover: string;
@@ -71,6 +74,14 @@ export const DANGER_STYLE: ButtonStyle = {
   background: "blocked",
   hover: "blocked",
   hoverOpacity: 0.85,
+};
+
+/**
+ * A quiet action that shows a fill only while hovered.
+ */
+export const GHOST_STYLE: ButtonStyle = {
+  ...BUTTON_STYLE,
+  background: "transparent",
 };
 
 /**

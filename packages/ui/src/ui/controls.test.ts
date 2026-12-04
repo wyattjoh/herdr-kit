@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { nodeOf, texts, walk } from "@wyattjoh/herdr-dev/test/renderer";
-import { DANGER_STYLE, RAISED_STYLE, SOLID_STYLE } from "../toolbar";
+import { DANGER_STYLE, GHOST_STYLE, RAISED_STYLE, SOLID_STYLE } from "../toolbar";
 import { THEME as t } from "../test/theme";
 import { button, togglePill } from "./controls";
 
@@ -55,6 +55,13 @@ describe("button", () => {
     const node = nodeOf(button(t, { id: "action", label: "Act", style, onClick: () => {} }));
     expect(node.styles).toMatchObject({ bg, text_color });
     expect(node.hoverStyles).toEqual(hover);
+  });
+  test("a ghost button keeps the standard hover over a transparent resting fill", () => {
+    const node = nodeOf(
+      button(t, { id: "ghost", label: "Quiet", style: GHOST_STYLE, onClick: () => {} }),
+    );
+    expect(node.styles).toMatchObject({ bg: "#00000000", text_color: t.muted });
+    expect(node.hoverStyles).toEqual({ bg: t.hover });
   });
   test("an icon-only button tooltips its label; an inert one dims", () => {
     const node = nodeOf(button(t, { id: "pin", label: "Pin", icon: "p.svg", labelled: false }));
