@@ -18,6 +18,9 @@ const colors: Record<string, string> = {
   raised: "#333333",
   selected: "#2563eb",
   border: "#525252",
+  solid: "#bfdbfe",
+  solid_foreground: "#172554",
+  blocked: "#fca5a5",
 };
 
 /**

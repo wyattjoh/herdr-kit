@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { nodeOf, texts, walk } from "@wyattjoh/herdr-dev/test/renderer";
+import { DANGER_STYLE, RAISED_STYLE, SOLID_STYLE } from "../toolbar";
 import { THEME as t } from "../test/theme";
 import { button, togglePill } from "./controls";
 
@@ -29,6 +30,31 @@ describe("button", () => {
     expect(node.calls).toContain("flex_none");
     node.click!(undefined, undefined);
     expect(pressed).toBe(1);
+  });
+  test("draws both icons in order and the optional border", () => {
+    const node = nodeOf(
+      button(t, {
+        id: "scope",
+        label: "Scope",
+        icon: "scope.svg",
+        trailingIcon: "chevron.svg",
+        style: { ...RAISED_STYLE, border: "border" },
+      }),
+    );
+    expect(node.calls).toContain("border_1");
+    expect(node.styles).toMatchObject({ bg: t.raised, border_color: t.border });
+    expect(
+      node.children.map((child) => (typeof child === "string" ? child : child.styles.asset)),
+    ).toEqual(["scope.svg", "Scope", "chevron.svg"]);
+  });
+  test.each([
+    [RAISED_STYLE, t.raised, t.foreground, { bg: t.hover }],
+    [SOLID_STYLE, t.solid, t.solid_foreground, { bg: t.accent }],
+    [DANGER_STYLE, t.blocked, t.solid_foreground, { bg: t.blocked, opacity: 0.85 }],
+  ] as const)("draws the %p action style", (style, bg, text_color, hover) => {
+    const node = nodeOf(button(t, { id: "action", label: "Act", style, onClick: () => {} }));
+    expect(node.styles).toMatchObject({ bg, text_color });
+    expect(node.hoverStyles).toEqual(hover);
   });
   test("an icon-only button tooltips its label; an inert one dims", () => {
     const node = nodeOf(button(t, { id: "pin", label: "Pin", icon: "p.svg", labelled: false }));

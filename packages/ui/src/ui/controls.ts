@@ -23,6 +23,10 @@ export type ButtonOptions = {
    */
   icon?: string;
   /**
+   * The trailing icon's `svg()` path.
+   */
+  trailingIcon?: string;
+  /**
    * Spins the icon for this many milliseconds.
    */
   spin?: number;
@@ -64,7 +68,7 @@ export function button(t: Theme, options: ButtonOptions): Element {
   const labelled = options.labelled ?? true;
   const truncate = options.truncateLabel === true;
   const tooltip = options.tooltip ?? (labelled ? undefined : options.label);
-  const { onClick, icon } = options;
+  const { onClick, icon, trailingIcon } = options;
   return h_flex()
     .id(options.id)
     .h(s.height)
@@ -74,10 +78,11 @@ export function button(t: Theme, options: ButtonOptions): Element {
     .items_center()
     .when(truncate, (el) => el.min_w_0())
     .rounded(s.radius)
+    .when(s.border !== undefined, (el) => el.border_1().border_color(role(t, s.border!)))
     .text_size(s.textSize)
     .bg(role(t, s.background))
     .text_color(onClick === undefined ? t.dim : role(t, s.text))
-    .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover)))
+    .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover), s.hoverOpacity))
     .when(icon !== undefined, (el) =>
       el.child(
         svg(icon!)
@@ -88,6 +93,9 @@ export function button(t: Theme, options: ButtonOptions): Element {
     )
     .when(labelled, (el) =>
       el.child(truncate ? div().flex_1().min_w_0().truncate().child(options.label) : options.label),
+    )
+    .when(trailingIcon !== undefined, (el) =>
+      el.child(svg(trailingIcon!).size(s.iconSize).flex_none()),
     )
     .when(tooltip !== undefined, (el) => el.tooltip(tooltip!));
 }
@@ -140,11 +148,12 @@ export function togglePill(t: Theme, options: TogglePillOptions): Element {
     .items_center()
     .justify_center()
     .rounded(s.radius)
+    .when(s.border !== undefined, (el) => el.border_1().border_color(role(t, s.border!)))
     .text_size(s.textSize)
     .bg(role(t, lit ? LIT_STYLE.background : s.background))
     .text_color(onClick === undefined ? t.dim : role(t, lit ? LIT_STYLE.text : s.text))
     .when(tooltip !== undefined, (el) => el.tooltip(tooltip!))
-    .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover)))
+    .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover), s.hoverOpacity))
     .when(icon !== undefined, (el) => el.child(svg(icon!).size(s.iconSize).flex_none()))
     .child(options.label);
 }
