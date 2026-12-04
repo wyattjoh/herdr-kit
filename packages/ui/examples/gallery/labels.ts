@@ -57,7 +57,9 @@ export function labels(options: {
               id: "label-tag",
               label: "release",
               icon: BUNDLED.tag,
+              tone: t.accent,
             }),
+            labelChip(t, { id: "label-default", label: "Default", tone: t.accent, plain: true }),
           ]),
         )
         .child(
