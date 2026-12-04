@@ -41,6 +41,10 @@ export type MenuRowOptions = {
    */
   leading?: Element;
   /**
+   * Content after the label and before the flyout arrow and checkmark.
+   */
+  trailing?: Element;
+  /**
    * Whether this row opens a child menu.
    */
   flyout?: boolean;
@@ -97,6 +101,7 @@ export function menuRow(t: Theme, options: MenuRowOptions): Element {
     )
     .when(options.leading !== undefined, (el) => el.child(options.leading!))
     .child(div().flex_1().min_w(0).truncate().child(options.label))
+    .when(options.trailing !== undefined, (el) => el.child(options.trailing!))
     .when(options.flyout === true, (el) =>
       el.child(
         svg(HERDR_ICONS.chevronRight)
