@@ -79,6 +79,7 @@ export function body(options: {
         t,
         applied: state.applied,
         shown: state.shown,
+        field: state.field,
         onToggleLabel,
         onTogglePill,
       }),
