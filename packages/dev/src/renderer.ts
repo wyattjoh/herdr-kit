@@ -67,6 +67,7 @@ export type RendererBase = {
   v_flex: RendererFactory;
   TextView: { markdown: RendererFactory; new: RendererFactory };
   Popover: { new: RendererFactory };
+  Switch: { new: RendererFactory };
   Input: { new: RendererFactory };
   InputState: { new: RendererFactory };
   Scrollbar: { vertical: RendererFactory };
@@ -569,6 +570,9 @@ mock.module("gpui-base", () => ({
   },
   Popover: {
     new: (...args: unknown[]) => callFactory(current.base.Popover?.new, factory("Popover"), args),
+  },
+  Switch: {
+    new: (...args: unknown[]) => callFactory(current.base.Switch?.new, factory("Switch"), args),
   },
   Scrollbar: {
     vertical: (...args: unknown[]) =>

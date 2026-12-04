@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, mock, test } from "bun:test";
 import { byId, nodeOf, texts, type FakeInput, useRenderer } from "./renderer";
 
 const gpuiKit = (await import("gpui-kit" as string)) as {
@@ -10,6 +10,9 @@ const gpuiBase = (await import("gpui-base" as string)) as {
     new: (options?: { placeholder?: string; value?: string }) => FakeInput;
   };
   ScrollHandle: { new: () => { scroll_to_item(index: number): void; release(): boolean } };
+  Switch: {
+    new: (id: string) => { checked: (checked: boolean) => unknown };
+  };
   TextView: { markdown: (id: string, markdown: string) => unknown };
 };
 const herdr = (await import("herdr" as string)) as {
@@ -29,6 +32,23 @@ test("records TextView identity and markdown separately from constructor argumen
     markdown: "**Hello**",
   });
   expect(byId(view, "readme")).toBe(nodeOf(view));
+});
+
+test("records Switch constructor arguments and checked state", () => {
+  const toggle = gpuiBase.Switch.new("updates").checked(true);
+  expect(nodeOf(toggle)).toMatchObject({
+    kind: "Switch",
+    styles: { ctor: "updates", checked: true },
+  });
+});
+
+test("forwards Switch constructor arguments to a renderer override", () => {
+  const custom = { checked: mock((_checked: boolean) => undefined) };
+  const create = mock((_id: string) => custom);
+  useRenderer({ base: { Switch: { new: create } } });
+
+  expect(gpuiBase.Switch.new("updates")).toBe(custom);
+  expect(create).toHaveBeenCalledWith("updates");
 });
 
 test("validates each color-taking GPUI builder against concrete hex colors", () => {
