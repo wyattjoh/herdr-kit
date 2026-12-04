@@ -17,6 +17,7 @@ import {
   menuInput,
   menuPanel,
   menuRow,
+  menuScrollList,
   metadataGrid,
   MENU,
   PANEL,
@@ -154,21 +155,26 @@ export function body(options: {
           el.child(menuInput(t, state.search!, "GalleryMenu")),
         )
         .child(
-          menuRow(t, {
-            id: "gallery-menu-row",
-            label: "Open details",
-            leading: svg(HERDR_ICONS.terminal).size(MENU.icon).flex_none().text_color(t.muted),
-            trailing: labelChip(t, {
-              id: "gallery-menu-tag",
-              label: "Default",
-              tone: t.accent,
-              plain: true,
+          menuScrollList("gallery-menu-rows", MENU.row * 3, [
+            menuRow(t, {
+              id: "gallery-menu-row",
+              label: "Open details",
+              leading: svg(HERDR_ICONS.terminal).size(MENU.icon).flex_none().text_color(t.muted),
+              trailing: labelChip(t, {
+                id: "gallery-menu-tag",
+                label: "Default",
+                tone: t.accent,
+                plain: true,
+              }),
+              flyout: true,
+              checked: true,
+              selected: true,
+              onClick: noop,
             }),
-            flyout: true,
-            checked: true,
-            selected: true,
-            onClick: noop,
-          }),
+            ...["Open logs", "Open checks", "Open artifacts"].map((label, i) =>
+              menuRow(t, { id: `gallery-menu-extra-${i}`, label, onClick: noop }),
+            ),
+          ]),
         )
         .child(rowNote(t, "Menu surface")),
     )

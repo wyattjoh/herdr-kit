@@ -1,7 +1,8 @@
-import type { Context, Element } from "gpui-kit";
+import { svg, type Context, type Element } from "gpui-kit";
 import {
   brand,
   button,
+  BUTTON_STYLE,
   crumb,
   crumbBand,
   crumbPicker,
@@ -98,7 +99,12 @@ export function chrome(options: {
         setOpen: onPickerOpen,
         hold: letThrough,
       }),
-      crumb(t, { id: "crumb-home", label: "Home", icon: BUNDLED.house, onClick: noop }),
+      crumb(t, {
+        id: "crumb-home",
+        label: "Home",
+        icon: svg(BUNDLED.house).size(BUTTON_STYLE.iconSize).flex_none(),
+        onClick: noop,
+      }),
       crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
       crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
     ]),
