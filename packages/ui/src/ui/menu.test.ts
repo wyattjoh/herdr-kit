@@ -53,6 +53,24 @@ describe("menuRow", () => {
     expect(stopped).toBe(1);
   });
 
+  test("places trailing content between the label and the row's affordances", () => {
+    const row = nodeOf(
+      menuRow(t, {
+        id: "scope",
+        label: "Project",
+        trailing: div().id("override").child("Override"),
+        flyout: true,
+        checked: true,
+        onClick: () => {},
+      }),
+    );
+    expect(
+      row.children.map((child) =>
+        typeof child === "string" ? child : (child.styles.id ?? child.styles.asset),
+      ),
+    ).toEqual([undefined, "override", HERDR_ICONS.chevronRight, HERDR_ICONS.check]);
+  });
+
   test("a disabled row stays inert and dimmed", () => {
     const row = nodeOf(
       menuRow(t, {
