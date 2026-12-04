@@ -54,8 +54,16 @@ export function chrome(options: {
         ],
         trailing: [
           button(t, {
+            id: "gallery-settings",
+            label: "Settings",
+            icon: HERDR_ICONS.settings,
+            labelled: false,
+            onClick: noop,
+          }),
+          button(t, {
             id: "refresh",
             label: "Refresh",
+            trailingIcon: BUNDLED.arrowUpDown,
             icon: BUNDLED.refresh,
             spin: 1000,
             onClick: noop,
@@ -90,6 +98,7 @@ export function chrome(options: {
         setOpen: onPickerOpen,
         hold: letThrough,
       }),
+      crumb(t, { id: "crumb-home", label: "Home", icon: BUNDLED.house, onClick: noop }),
       crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
       crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
     ]),
@@ -102,6 +111,7 @@ export function chrome(options: {
         id: "copy-id",
         label: "ID",
         icon: ICONS.copy,
+        trailingIcon: BUNDLED.pencil,
         tooltip: "Copy ID",
         onClick: noop,
       }),
