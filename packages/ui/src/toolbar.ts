@@ -19,6 +19,14 @@ export type ButtonStyle = {
   background: string;
   text: string;
   hover: string;
+  /**
+   * A one-pixel border in this theme role.
+   */
+  border?: string;
+  /**
+   * An optional hover opacity, useful when the hover should keep the same fill.
+   */
+  hoverOpacity?: number;
 };
 
 /**
@@ -34,6 +42,35 @@ export const BUTTON_STYLE: ButtonStyle = {
   background: "chrome",
   text: "muted",
   hover: "hover",
+};
+
+/**
+ * A secondary action raised against its surroundings.
+ */
+export const RAISED_STYLE: ButtonStyle = {
+  ...BUTTON_STYLE,
+  background: "raised",
+  text: "foreground",
+};
+
+/**
+ * A solid primary action with contrasting ink.
+ */
+export const SOLID_STYLE: ButtonStyle = {
+  ...BUTTON_STYLE,
+  background: "solid",
+  text: "solid_foreground",
+  hover: "accent",
+};
+
+/**
+ * A destructive action that keeps its warning color on hover.
+ */
+export const DANGER_STYLE: ButtonStyle = {
+  ...SOLID_STYLE,
+  background: "blocked",
+  hover: "blocked",
+  hoverOpacity: 0.85,
 };
 
 /**
@@ -79,7 +116,7 @@ export type Tool<Id extends string = string> = {
  * @returns Its width in px.
  */
 export function toolWidth(tool: Tool, style: ButtonStyle = BUTTON_STYLE): number {
-  const iconOnly = style.paddingX * 2 + style.iconSize;
+  const iconOnly = style.paddingX * 2 + style.iconSize + (style.border === undefined ? 0 : 2);
   return tool.labelled
     ? iconOnly + style.gap + tool.label.length * style.textSize * CHAR_WIDTH_RATIO
     : iconOnly;

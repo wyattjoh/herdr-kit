@@ -5,9 +5,12 @@ import {
   crumb,
   crumbBand,
   crumbPicker,
+  DANGER_STYLE,
   HERDR_ICONS,
   letThrough,
   panelFooter,
+  RAISED_STYLE,
+  SOLID_STYLE,
   titleIcon,
   titleRow,
   toolRow,
@@ -112,8 +115,11 @@ export function footer(t: Theme): Element {
     button(t, {
       id: "copy-diagnostics",
       label: "Copy Diagnostics",
-      icon: ICONS.copy,
+      trailingIcon: ICONS.copy,
+      style: { ...RAISED_STYLE, border: "border" },
       onClick: noop,
     }),
+    button(t, { id: "gallery-apply", label: "Apply", style: SOLID_STYLE, onClick: noop }),
+    button(t, { id: "gallery-remove", label: "Remove", style: DANGER_STYLE, onClick: noop }),
   ]);
 }
