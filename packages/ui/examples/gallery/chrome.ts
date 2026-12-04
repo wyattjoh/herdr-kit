@@ -6,6 +6,7 @@ import {
   crumbBand,
   crumbPicker,
   DANGER_STYLE,
+  GHOST_STYLE,
   HERDR_ICONS,
   letThrough,
   panelFooter,
@@ -45,6 +46,7 @@ export function chrome(options: {
           button(t, {
             id: "pin",
             label: "Pin",
+            style: GHOST_STYLE,
             icon: ICONS.pin,
             labelled: false,
             onClick: noop,

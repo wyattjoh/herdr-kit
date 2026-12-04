@@ -6,6 +6,9 @@ import { BUTTON_STYLE, LIT_STYLE, type ButtonStyle } from "../toolbar";
 import { pressable } from "./press";
 import { role, type Theme } from "./theme";
 
+const buttonFill = (t: Theme, background: string) =>
+  background === "transparent" ? "#00000000" : role(t, background);
+
 /**
  * What a {@link button} shows and does.
  */
@@ -80,7 +83,7 @@ export function button(t: Theme, options: ButtonOptions): Element {
     .rounded(s.radius)
     .when(s.border !== undefined, (el) => el.border_1().border_color(role(t, s.border!)))
     .text_size(s.textSize)
-    .bg(role(t, s.background))
+    .bg(buttonFill(t, s.background))
     .text_color(onClick === undefined ? t.dim : role(t, s.text))
     .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover), s.hoverOpacity))
     .when(icon !== undefined, (el) =>
@@ -150,7 +153,7 @@ export function togglePill(t: Theme, options: TogglePillOptions): Element {
     .rounded(s.radius)
     .when(s.border !== undefined, (el) => el.border_1().border_color(role(t, s.border!)))
     .text_size(s.textSize)
-    .bg(role(t, lit ? LIT_STYLE.background : s.background))
+    .bg(buttonFill(t, lit ? LIT_STYLE.background : s.background))
     .text_color(onClick === undefined ? t.dim : role(t, lit ? LIT_STYLE.text : s.text))
     .when(tooltip !== undefined, (el) => el.tooltip(tooltip!))
     .when(onClick !== undefined, (el) => pressable(el, onClick, role(t, s.hover), s.hoverOpacity))
