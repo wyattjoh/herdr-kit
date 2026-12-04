@@ -18,6 +18,9 @@ export const BUNDLED_ICONS = {
   returnTo: "return.svg",
   tag: "tag.svg",
   refresh: "refresh-cw.svg",
+  house: "house.svg",
+  pencil: "pencil.svg",
+  arrowUpDown: "arrow-up-down.svg",
 } as const;
 
 /**
@@ -31,6 +34,7 @@ export type BundledIcon = keyof typeof BUNDLED_ICONS;
 export const HERDR_ICONS = {
   back: "mods/workspace-chrome/chevron-left.svg",
   terminal: "mods/workspace-chrome/terminal.svg",
+  settings: "mods/workspace-chrome/settings.svg",
   pin: "mods/workspace-chrome/pin.svg",
   pinOff: "mods/workspace-chrome/pin-off.svg",
   search: "mods/workspace-chrome/search.svg",

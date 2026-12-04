@@ -8,7 +8,9 @@ test("copyIcons writes the named icons into a mod folder", async () => {
   const root = await mkdtemp(join(tmpdir(), "herdr-ui-"));
   try {
     const some = join(root, "some");
-    expect(await copyIcons(some, ["globe"])).toEqual([join(some, "globe.svg")]);
+    expect(await copyIcons(some, ["globe", "house", "pencil", "arrowUpDown"])).toEqual(
+      ["globe.svg", "house.svg", "pencil.svg", "arrow-up-down.svg"].map((name) => join(some, name)),
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }
