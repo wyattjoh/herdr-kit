@@ -116,6 +116,15 @@ export function body(options: {
       ),
     )
     .child(
+      toneLine(
+        t,
+        "muted",
+        "This notice wraps when the panel is too narrow to display the full message on one line.",
+        undefined,
+        { wrap: true },
+      ),
+    )
+    .child(
       card(t, "gallery-compact-state").child(
         cardBody().child(
           compactStateBlock(t, {
