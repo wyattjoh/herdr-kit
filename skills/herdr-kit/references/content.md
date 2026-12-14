@@ -57,12 +57,12 @@ A collapsible band whose body animates to `rows.length × rowHeight`, so `rowHei
 
 ### pendingOverlay and revealRows
 
-Create `this.reveal = new PendingReveal()` once per view. Call `reveal.start(cx)` when a load begins and `reveal.finish(cx)` when its data has landed, or `finish(cx, false)` on failure to bring the old rows back without a reveal. In render:
+Create `this.reveal = new PendingReveal()` once per view. Call `reveal.start(cx)` when a load begins and `reveal.finish(cx)` when its data has landed, or `finish(cx, false)` on failure to bring the old rows back without a reveal. Pass `start(cx, delayMs)` to keep the previous content at full opacity and suppress the scrim and spinner until the minimum wait expires (for example, `start(cx, 150)`). Fast completion never shows the overlay. Use `reveal.pending` to track an in-flight load and `reveal.showingOverlay` as `pendingOverlay`'s visibility flag; omitted or zero delay shows immediately. In render:
 
 ```ts
 pendingOverlay(t, {
   id: "issues",
-  pending: this.reveal.pending,
+  pending: this.reveal.showingOverlay,
   label: "Fetching page 2",
   content: v_flex()
     .gap(6)

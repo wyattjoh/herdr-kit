@@ -17,7 +17,8 @@ export type PendingOverlayOptions = {
    */
   id: string;
   /**
-   * Whether a load is in flight, usually `PendingReveal.pending`.
+   * Whether to render the scrim and spinner, usually `PendingReveal.showingOverlay`. For an
+   * immediate overlay this can be `PendingReveal.pending`.
    */
   pending: boolean;
   /**

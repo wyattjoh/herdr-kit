@@ -18,15 +18,26 @@ export type RevealContext = {
  */
 export class PendingReveal {
   private waiting = false;
+  private overlayVisible = false;
   private visible = true;
   private round = 0;
+  private load = 0;
 
   /**
-   * Whether a load is in flight; the stale content stays faded under the spinner meanwhile.
+   * Whether a load is in flight, including before a delayed overlay is shown.
    * @returns True between {@link PendingReveal.start} and {@link PendingReveal.finish}.
    */
   get pending(): boolean {
     return this.waiting;
+  }
+
+  /**
+   * Whether the pending overlay should be rendered. A delayed start leaves this false until
+   * the load has waited long enough; finishing or superseding the load cancels that reveal.
+   * @returns Whether the scrim and spinner should be visible.
+   */
+  get showingOverlay(): boolean {
+    return this.overlayVisible;
   }
 
   /**
@@ -46,13 +57,24 @@ export class PendingReveal {
   }
 
   /**
-   * Marks a load as started and redraws.
+   * Marks a load as started and redraws. An optional delay keeps the overlay hidden until the
+   * load has lasted that long. Repeated starts during the same load do not restart the timer.
    * @param cx The view's context.
+   * @param delay Minimum elapsed time in ms before showing the overlay; defaults to zero.
    */
-  start(cx: RevealContext): void {
+  start(cx: RevealContext, delay = 0): void {
     if (this.waiting) return;
     this.waiting = true;
+    this.overlayVisible = delay <= 0;
+    const load = ++this.load;
     cx.notify();
+    if (delay > 0) {
+      cx.timer.after(delay, (next) => {
+        if (!this.waiting || this.load !== load) return;
+        this.overlayVisible = true;
+        next.notify();
+      });
+    }
   }
 
   /**
@@ -63,6 +85,8 @@ export class PendingReveal {
    */
   finish(cx: RevealContext, reveal = true): void {
     this.waiting = false;
+    this.overlayVisible = false;
+    this.load += 1;
     if (!reveal) {
       cx.notify();
       return;
