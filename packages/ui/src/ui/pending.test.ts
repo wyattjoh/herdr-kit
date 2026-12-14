@@ -18,6 +18,20 @@ describe("pendingOverlay", () => {
     expect(byId(el, "page")).toBeDefined();
   });
 
+  test("keeps content undimmed and renders no overlay while a delayed load is pending", () => {
+    const state = new PendingReveal();
+    const cx = { notify: () => {}, timer: { after: () => undefined } };
+    state.start(cx, 150);
+    const el = pendingOverlay(t, {
+      id: "list",
+      pending: state.showingOverlay,
+      content: content(),
+    });
+    expect(state.pending).toBe(true);
+    expect(byId(el, "list-content")!.styles.opacity).toBe(1);
+    expect(byId(el, "list-scrim")).toBeUndefined();
+  });
+
   test("fades the content under a scrim, braille spinner and label while pending", () => {
     const el = pendingOverlay(t, {
       id: "list",

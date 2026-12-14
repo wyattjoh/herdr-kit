@@ -51,7 +51,7 @@ For board-style sections, use `groupedList` with caller-owned groups, fold state
 
 ## Pending overlay
 
-`pendingOverlay` keeps the current content on screen while the next page loads: faded to `dim` (default 0.3) under a scrim, with a spinner and an optional `label`. `revealRows` then fades the new rows in one after another. A `PendingReveal`, created once per view, holds the state:
+`pendingOverlay` keeps the current content on screen while the next page loads: faded to `dim` (default 0.3) under a scrim, with a spinner and an optional `label`. `revealRows` then fades the new rows in one after another. A `PendingReveal`, created once per view, holds the state. Pass an optional delay in milliseconds to `start(cx, delay)` to keep the content at full opacity and suppress both scrim and spinner until that much time has elapsed. The overlay appears only if the load is still active; fast completions never flash it. The default (`0`) retains immediate behavior. Use `pending` for in-flight state and `showingOverlay` for overlay visibility:
 
 ```ts
 init(_props, cx) {
@@ -59,7 +59,7 @@ init(_props, cx) {
 }
 
 load(page, cx) {
-  this.reveal.start(cx);
+  this.reveal.start(cx, 150);
   cx.spawn(async (cx) => {
     this.rows = await fetchPage(page);
     this.reveal.finish(cx); // finish(cx, false) on failure: no reveal, old rows come back
@@ -70,7 +70,7 @@ render() {
   const t = theme() as Theme;
   return pendingOverlay(t, {
     id: "issues",
-    pending: this.reveal.pending,
+    pending: this.reveal.showingOverlay,
     label: "Fetching page 2",
     content: v_flex().gap(6).children(revealRows(this.reveal, "issue", this.rows.map(row))),
   });
