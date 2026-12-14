@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.11.0...ui-v0.12.0) (2026-12-14)
+
+
+### Features
+
+* **ui:** add board header and action menu helpers ([ba354fa](https://github.com/wyattjoh/herdr-kit/commit/ba354fa83d6e92b69e01c4f0b82bda0f711a2274))
+* **ui:** add pending overlay with staggered reveal ([9d6e523](https://github.com/wyattjoh/herdr-kit/commit/9d6e523c387d9246a60867718c55bd43361bf3ba))
+
 ## [0.11.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.10.0...ui-v0.11.0) (2026-12-04)
 
 
