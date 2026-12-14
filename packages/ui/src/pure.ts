@@ -3,6 +3,7 @@
 export * from "./color";
 export * from "./icons";
 export * from "./menu-metrics";
+export * from "./pending-reveal";
 export * from "./record-scrolls";
 export * from "./tokens";
 export * from "./toolbar";

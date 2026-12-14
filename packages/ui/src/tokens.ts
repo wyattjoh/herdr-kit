@@ -293,6 +293,58 @@ export const STATE = {
 } as const;
 
 /**
+ * Content that stays on screen, faded under a spinner, while its replacement loads, then fades
+ * the new rows in one after another. No Tasks counterpart; tuned in the loading prototype.
+ */
+export const PENDING = {
+  /**
+   * The stale content's opacity while it waits.
+   */
+  dim: 0.3,
+  /**
+   * Two hex digits of alpha for the surface-colored scrim over the stale content.
+   */
+  scrimAlpha: "66",
+  /**
+   * Between the spinner and its label.
+   */
+  gap: 8,
+  /**
+   * The braille spinner's text size and the ring spinner's icon size.
+   */
+  spinnerSize: 18,
+  /**
+   * The braille spinner's frames.
+   */
+  frames: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
+  /**
+   * How long each braille frame shows, in ms.
+   */
+  frameMs: 80,
+  /**
+   * One turn of the ring spinner, in ms.
+   */
+  spinMs: 900,
+  /**
+   * How long one row takes to fade in, in ms.
+   */
+  revealDuration: 220,
+  /**
+   * The delay added per row, in ms.
+   */
+  stagger: 55,
+  /**
+   * The longest delay any row waits, so a long list still lands quickly.
+   */
+  maxDelay: 440,
+  /**
+   * How long new rows stay hidden before their fade starts: one frame, so the native transition
+   * has a starting value to animate from.
+   */
+  revealFrame: 20,
+} as const;
+
+/**
  * The compact property menu's frame and its search input.
  */
 export const MENU_SURFACE = {

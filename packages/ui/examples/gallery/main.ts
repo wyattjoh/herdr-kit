@@ -10,6 +10,7 @@ import {
   panelBody,
   panelFrame,
   PANEL,
+  PendingReveal,
   type Theme,
 } from "@wyattjoh/herdr-ui";
 import { chrome, footer } from "./chrome";
@@ -29,6 +30,7 @@ export default class Gallery extends View {
   private shown = false;
   private search: InputState | undefined;
   private field: InputState | undefined;
+  private reveal = new PendingReveal();
 
   init(_props: unknown, _cx: AsyncContext): void {
     this.search = InputState.new({ placeholder: "Search" });
@@ -56,6 +58,7 @@ export default class Gallery extends View {
         shown: this.shown,
         search: this.search,
         field: this.field,
+        reveal: this.reveal,
       },
       onTab: (tab, cx) => this.changeState(cx, () => (this.tab = tab)),
       onToggleDocument: (cx) => this.changeState(cx, () => (this.document = !this.document)),

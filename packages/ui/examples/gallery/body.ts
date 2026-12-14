@@ -21,6 +21,8 @@ import {
   metadataGrid,
   MENU,
   PANEL,
+  pendingOverlay,
+  revealRows,
   rowNote,
   skeletonRows,
   tabBar,
@@ -149,6 +151,27 @@ export function body(options: {
       }),
     )
     .children(skeletonRows(t, "gallery-skeleton-row", 3))
+    .child(
+      v_flex()
+        .h(120)
+        .flex_none()
+        .child(
+          pendingOverlay(t, {
+            id: "gallery-pending",
+            pending: true,
+            label: "Fetching page 2",
+            content: v_flex()
+              .gap(PANEL.contentGap)
+              .children(
+                revealRows(
+                  state.reveal,
+                  "gallery-reveal",
+                  ["First row", "Second row"].map((label) => rowNote(t, label)),
+                ),
+              ),
+          }),
+        ),
+    )
     .child(
       menuPanel(t, MENU.width)
         .when(state.search !== undefined, (el) =>

@@ -1,6 +1,6 @@
 # @wyattjoh/herdr-ui
 
-The Tasks Herdr panel's visual system as reusable, domain-neutral pieces for [Herdr](https://herdr.dev) mods: theme tokens and tones, the panel button and toolbar fitting, the frame and top bar, breadcrumbs and the title row, listing cards with collapsible groups and static rows, label, toggle and count chips, the tab-row toggle pill, tabs, the menu surface, scroll regions, empty/error/loading blocks, and icons.
+The Tasks Herdr panel's visual system as reusable, domain-neutral pieces for [Herdr](https://herdr.dev) mods: theme tokens and tones, the panel button and toolbar fitting, the frame and top bar, breadcrumbs and the title row, listing cards with collapsible groups and static rows, label, toggle and count chips, the tab-row toggle pill, tabs, the menu surface, scroll regions, empty/error/loading blocks, a pending overlay with a staggered reveal, and icons.
 
 ## Install
 
@@ -46,6 +46,36 @@ const ICONS = panelIcons("my-panel"); // ICONS.openInBrowser === "mods/my-panel/
 ## Consumer options
 
 `brand` accepts an optional `icon`; omit it for a name-only brand with no icon element or icon gap. `crumbPicker` uses each option's `key` for row ids, selection and `pick`; if omitted, it falls back to `name`. Its optional `search` accepts a caller-owned `InputState`, query and key context; search filters rows case-insensitively without changing the selected crumb. The picker shows up to 12 32px rows in a 320px-wide menu, with its search field fixed above the scrolling choices. Its choice `icon` and `color`, and the picker's `chosen` value, may also be omitted (no icon, muted icon color, and the "any" choice). `labelChip` and `toggleChip` accept an optional `color`; omitting it uses the muted icon color or draws no dot. `panelFrame`'s `floatWidth` and `panelBody`'s `scrollCap` may be omitted for a pane. `topBar`'s `floating` and `toolRow`'s `fixed` default to `false`. `fitLabels` retains its required positional width argument; for a wrapping pane, pass its tools directly instead of calling it. Explicit `undefined` remains equivalent to omission for optional option-bag fields. `titleRow` accepts `trailingId` to preserve an existing slot identity such as `page-title-copy`. `panelBody` accepts a separate `contentId` and an optional `measure({ width, height })` callback on the outer body. `button` accepts `spin` in milliseconds and an opt-in `truncateLabel` for a constrained, ellipsized label. `toneMap` includes the `accent` tone for the host theme's accent role. `stateBlock` accepts an optional root `id`; `errorState` accepts a tone and defaults to `danger`.
+
+## Pending overlay
+
+`pendingOverlay` keeps the current content on screen while the next page loads: faded to `dim` (default 0.3) under a scrim, with a spinner and an optional `label`. `revealRows` then fades the new rows in one after another. A `PendingReveal`, created once per view, holds the state:
+
+```ts
+init(_props, cx) {
+  this.reveal = new PendingReveal();
+}
+
+load(page, cx) {
+  this.reveal.start(cx);
+  cx.spawn(async (cx) => {
+    this.rows = await fetchPage(page);
+    this.reveal.finish(cx); // finish(cx, false) on failure: no reveal, old rows come back
+  });
+}
+
+render() {
+  const t = theme() as Theme;
+  return pendingOverlay(t, {
+    id: "issues",
+    pending: this.reveal.pending,
+    label: "Fetching page 2",
+    content: v_flex().gap(6).children(revealRows(this.reveal, "issue", this.rows.map(row))),
+  });
+}
+```
+
+The knobs are `spinner` (`"braille"` text frames or Herdr's `"ring"` icon), `scrim` (default `true`) and `dim` on the overlay, and `stagger` and `duration` in ms on `revealRows`. The overlay fills its flex-column parent's remaining height. Defaults live in `PENDING`.
 
 ## Example
 

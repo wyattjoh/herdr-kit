@@ -1,4 +1,5 @@
 import type { InputState } from "gpui-base";
+import type { PendingReveal } from "@wyattjoh/herdr-ui";
 
 /**
  * Gallery tabs available in the main panel.
@@ -16,4 +17,5 @@ export type GalleryState = {
   shown: boolean;
   search: InputState | undefined;
   field: InputState | undefined;
+  reveal: PendingReveal;
 };
