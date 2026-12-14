@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.13.0...ui-v0.14.0) (2026-12-14)
+
+
+### Features
+
+* **ui:** delay pending overlay until a load takes long enough ([fcb1519](https://github.com/wyattjoh/herdr-kit/commit/fcb15197c46df6922eef5c6db95704d72cda22a1))
+
 ## [0.13.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.12.0...ui-v0.13.0) (2026-12-14)
 
 
