@@ -13,6 +13,7 @@
 
 - `packages/ui` is the public `@wyattjoh/herdr-ui` package. Keep its package name, exports, published file allowlist, and mod runtime behavior stable. `src/*.ts` contains pure modules; `src/ui/*.ts` contains GPUI element functions; `src/assets.ts` is build-side only. `examples/gallery` proves the published package shape.
 - `packages/dev` is `@wyattjoh/herdr-dev`, a development-only dependency. It owns shared check execution and cache logic plus renderer test doubles. Mod runtime code must not import it.
+- `skills/herdr-kit` is the agent skill for `@wyattjoh/herdr-ui` consumers: when a component's options, defaults or exports change, update its reference in the same change.
 - `packages/runtime` is planned; do not create or assume it exists as part of package work unless the task asks for it.
 - Root `package.json` and `bun.lock` own the workspace and common toolchain. Release-please owns package versions and changelogs.
 
