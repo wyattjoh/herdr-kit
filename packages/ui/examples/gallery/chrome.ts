@@ -1,5 +1,6 @@
 import { svg, type Context, type Element } from "gpui-kit";
 import {
+  actionMenu,
   brand,
   button,
   BUTTON_STYLE,
@@ -10,11 +11,12 @@ import {
   GHOST_STYLE,
   HERDR_ICONS,
   letThrough,
+  menuPopover,
   panelFooter,
   RAISED_STYLE,
+  recordHeader,
   SOLID_STYLE,
   titleIcon,
-  titleRow,
   toolRow,
   topBar,
   type Theme,
@@ -28,8 +30,10 @@ export function chrome(options: {
   t: Theme;
   picker: boolean;
   onPickerOpen(open: boolean, cx: Context): void;
+  recordMenu: boolean;
+  onRecordMenuOpen(open: boolean, cx: Context): void;
 }): Element[] {
-  const { t, picker, onPickerOpen } = options;
+  const { t, picker, onPickerOpen, recordMenu, onRecordMenuOpen } = options;
   return [
     topBar(t, {
       floating: false,
@@ -79,48 +83,76 @@ export function chrome(options: {
         ],
       }),
     }),
-    crumbBand(t, [
-      crumbPicker(t, {
-        id: "repo",
-        any: "All repos",
-        choices: [
-          {
-            name: "herdr-ui",
-            key: "repo-uuid",
-            icon: HERDR_ICONS.gitBranch,
-            color: undefined,
-          },
-        ],
-        chosen: "repo-uuid",
-        open: picker,
-        current: false,
-        browse: noop,
-        pick: noop,
-        setOpen: onPickerOpen,
-        hold: letThrough,
-      }),
-      crumb(t, {
-        id: "crumb-home",
-        label: "Home",
-        icon: svg(BUNDLED.house).size(BUTTON_STYLE.iconSize).flex_none(),
-        onClick: noop,
-      }),
-      crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
-      crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
-    ]),
-    titleRow(t, {
-      identifier: "#42",
-      title: "Extract the shared UI package",
-      icon: titleIcon(t, HERDR_ICONS.gitBranch),
-      trailingId: "page-title-copy",
-      trailing: button(t, {
-        id: "copy-id",
-        label: "ID",
-        icon: ICONS.copy,
-        trailingIcon: BUNDLED.pencil,
-        tooltip: "Copy ID",
-        onClick: noop,
-      }),
+    recordHeader(t, {
+      id: "gallery-record",
+      breadcrumbs: crumbBand(t, [
+        crumbPicker(t, {
+          id: "repo",
+          any: "All repos",
+          choices: [
+            {
+              name: "herdr-ui",
+              key: "repo-uuid",
+              icon: HERDR_ICONS.gitBranch,
+              color: undefined,
+            },
+          ],
+          chosen: "repo-uuid",
+          open: picker,
+          current: false,
+          browse: noop,
+          pick: noop,
+          setOpen: onPickerOpen,
+          hold: letThrough,
+        }),
+        crumb(t, {
+          id: "crumb-home",
+          label: "Home",
+          icon: svg(BUNDLED.house).size(BUTTON_STYLE.iconSize).flex_none(),
+          onClick: noop,
+        }),
+        crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
+        crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
+      ]),
+      title: {
+        id: "page-title",
+        decorateTitle: (slot) =>
+          menuPopover({
+            id: "gallery-record-menu",
+            anchor: "top_left",
+            mouseButton: "right",
+            open: recordMenu,
+            onOpenChange: onRecordMenuOpen,
+            trigger: slot,
+            menu: () =>
+              actionMenu(t, {
+                id: "gallery-record-actions",
+                width: 200,
+                items: [
+                  {
+                    id: "gallery-copy-ref",
+                    label: "Copy reference",
+                    onClick: (cx) => {
+                      cx.write_to_clipboard("#42");
+                      onRecordMenuOpen(false, cx);
+                    },
+                  },
+                ],
+              }),
+          }),
+        identifier: "#42",
+        title: "Extract the shared UI package",
+        icon: titleIcon(t, HERDR_ICONS.gitBranch),
+        trailingId: "page-title-copy",
+        trailing: button(t, {
+          id: "copy-id",
+          label: "ID",
+          icon: ICONS.copy,
+          trailingIcon: BUNDLED.pencil,
+          tooltip: "Copy ID",
+          onClick: noop,
+        }),
+      },
     }),
   ];
 }

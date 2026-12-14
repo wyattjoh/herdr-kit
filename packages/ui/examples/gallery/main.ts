@@ -25,6 +25,7 @@ export default class Gallery extends View {
   private tab: Tab = "overview";
   private open = new Set<string>(["passed"]);
   private picker = false;
+  private recordMenu = false;
   private document = false;
   private applied = new Set<string>(["bug"]);
   private shown = false;
@@ -71,6 +72,8 @@ export default class Gallery extends View {
         t,
         picker: this.picker,
         onPickerOpen: (open, cx) => this.changeState(cx, () => (this.picker = open)),
+        recordMenu: this.recordMenu,
+        onRecordMenuOpen: (open, cx) => this.changeState(cx, () => (this.recordMenu = open)),
       }),
       panelBody({
         contentId: "panel-content",

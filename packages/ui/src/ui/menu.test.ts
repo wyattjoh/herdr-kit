@@ -5,7 +5,24 @@ import { div } from "gpui-kit";
 import { HERDR_ICONS } from "../icons";
 import { MENU } from "../menu-metrics";
 import { MENU_ROW_STYLE } from "../tokens";
-import { menuPanel, menuRow } from "./menu";
+import { actionMenu, menuPanel, menuRow } from "./menu";
+
+test("actionMenu keeps order and delegates enabled and disabled rows to menuRow", () => {
+  const root = nodeOf(
+    actionMenu(t, {
+      id: "actions",
+      width: 220,
+      items: [
+        { id: "move", label: "Move", onClick: () => {} },
+        { id: "archive", label: "Archive", disabled: true, onClick: () => {} },
+      ],
+    }),
+  );
+  expect(root.styles.id).toBe("actions");
+  expect(root.children.map((row) => row.styles.id)).toEqual(["move", "archive"]);
+  expect(byId(root, "move")?.click).toBeDefined();
+  expect(byId(root, "archive")?.click).toBeUndefined();
+});
 
 describe("menuPanel", () => {
   test("a menu panel stops presses", () => {

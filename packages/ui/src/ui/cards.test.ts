@@ -1,16 +1,59 @@
 import { describe, expect, test } from "bun:test";
 import { byId, nodeOf, texts, walk } from "@wyattjoh/herdr-dev/test/renderer";
+import { div } from "gpui-kit";
 import { THEME as t } from "../test/theme";
 import {
   card,
   cardItem,
   cardRow,
   groupBlock,
+  groupedList,
   listRow,
   progressBar,
   staticRow,
   statusMark,
 } from "./cards";
+
+describe("groupedList", () => {
+  test("uses caller counts and fold state in the supplied order", () => {
+    const toggle = () => {};
+    const root = groupedList(t, {
+      id: "results",
+      header: div().child("Results"),
+      groups: [
+        {
+          id: "queued",
+          label: "Queued",
+          tone: "muted",
+          count: 9,
+          rows: [],
+          rowHeight: 34,
+          open: false,
+          toggle,
+        },
+        {
+          id: "working",
+          label: "Working",
+          tone: "accent",
+          count: 1,
+          rows: [div().child("A row")],
+          rowHeight: 34,
+          open: true,
+          toggle,
+        },
+      ],
+      empty: "No results",
+    });
+    expect(texts(root)).toEqual(["Results", "Queued", "9", "Working", "1", "A row"]);
+    expect(byId(root, "queued-toggle")?.styles).toMatchObject({ border_t: 0 });
+    expect(byId(root, "working-toggle")?.click).toBeDefined();
+  });
+
+  test("renders the empty message instead of groups", () => {
+    const root = groupedList(t, { id: "results", header: div(), groups: [], empty: "No results" });
+    expect(texts(root)).toEqual(["No results"]);
+  });
+});
 
 const INTERACTIVE = ["cursor_pointer", "hover", "on_click"];
 const interactive = (element: unknown) =>

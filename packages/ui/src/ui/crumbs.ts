@@ -305,6 +305,10 @@ export type TitleRowOptions = {
    * A trailing control, centered on the title's first line (a Copy ID button).
    */
   trailing?: Element;
+  /**
+   * Adds caller-owned interaction to the title slot without affecting trailing controls.
+   */
+  decorateTitle?: (slot: Element) => Element;
 };
 
 /**
@@ -317,6 +321,7 @@ export function titleRow(t: Theme, options: TitleRowOptions): Element {
   const id = options.id ?? "page-title";
   const lineBox = (partId: string, child: Element) =>
     h_flex().id(partId).flex_none().h(TITLE.lineHeight).items_center().child(child);
+  const title = div().flex_1().min_w_0().text_color(t.foreground).child(options.title);
   return h_flex()
     .id(id)
     .flex_none()
@@ -333,10 +338,36 @@ export function titleRow(t: Theme, options: TitleRowOptions): Element {
     .when(options.identifier !== undefined && options.identifier !== "", (el) =>
       el.child(div().flex_none().text_color(t.muted).child(options.identifier!)),
     )
-    .child(div().flex_1().min_w_0().text_color(t.foreground).child(options.title))
+    .child(options.decorateTitle?.(title) ?? title)
     .when(options.trailing !== undefined, (el) =>
       el.child(lineBox(options.trailingId ?? `${id}-trailing`, options.trailing!)),
     );
+}
+
+/**
+ * The title and optional breadcrumb and metadata bands of a record header.
+ */
+export type RecordHeaderOptions = {
+  id: string;
+  title: TitleRowOptions;
+  breadcrumbs?: Element;
+  metadata?: Element;
+};
+
+/**
+ * Stacks caller-built record chrome around a shared title row.
+ * @param t The theme.
+ * @param options The header identity, title, and optional surrounding bands.
+ * @returns The header, kept outside the scrolling body.
+ */
+export function recordHeader(t: Theme, options: RecordHeaderOptions): Element {
+  return v_flex()
+    .id(options.id)
+    .flex_none()
+    .min_w_0()
+    .when(options.breadcrumbs !== undefined, (el) => el.child(options.breadcrumbs!))
+    .child(titleRow(t, { id: `${options.id}-title`, ...options.title }))
+    .when(options.metadata !== undefined, (el) => el.child(options.metadata!));
 }
 
 /**

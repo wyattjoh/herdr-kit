@@ -338,6 +338,35 @@ export function groupBlock(t: Theme, motionScope: string, group: GroupBlockOptio
 }
 
 /**
+ * An ordered list of caller-controlled groups. Counts can include unloaded rows.
+ */
+export type GroupedListOptions = {
+  id: string;
+  header: Element;
+  groups: readonly Omit<GroupBlockOptions, "first" | "last">[];
+  empty?: string;
+};
+
+/**
+ * Renders a card of collapsible sections. The caller owns ordering, fold state, and loading.
+ * @param t The theme.
+ * @param options The card identity, header, groups, and optional empty message.
+ * @returns The section and its card.
+ */
+export function groupedList(t: Theme, options: GroupedListOptions): Element {
+  const { id, header, groups, empty } = options;
+  const content = card(t, `${id}-card`).children(
+    groups.map((group, index) =>
+      groupBlock(t, id, { ...group, first: index === 0, last: index === groups.length - 1 }),
+    ),
+  );
+  return cardSection(
+    header,
+    content.when(groups.length === 0 && empty !== undefined, (el) => el.child(cardNote(t, empty!))),
+  );
+}
+
+/**
  * A progress bar filled by `done` over `total`, and the fraction; `empty` when there is
  * nothing to count. Its width is fixed, so bars line up down a list.
  * @param t The theme.

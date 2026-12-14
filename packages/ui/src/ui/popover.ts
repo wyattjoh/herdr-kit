@@ -1,5 +1,5 @@
 import { Popover, v_flex } from "gpui-base";
-import type { Anchor, Context, Element } from "gpui-kit";
+import type { Anchor, Context, Element, FocusHandle, MouseButton } from "gpui-kit";
 
 /**
  * The trigger, content and controlled state of a {@link menuPopover}.
@@ -10,6 +10,14 @@ export type MenuPopoverOptions = {
    * The menu's corner pinned to the trigger.
    */
   anchor: Anchor;
+  /**
+   * Trigger button; omit for the native default. Use right for a row-anchored context menu.
+   */
+  mouseButton?: MouseButton;
+  /**
+   * The native focus handle to focus when the menu opens.
+   */
+  focus?: FocusHandle;
   open: boolean;
   onOpenChange: (open: boolean, cx: Context) => void;
   /**
@@ -33,10 +41,12 @@ export type MenuPopoverOptions = {
  * @returns The popover.
  */
 export function menuPopover(options: MenuPopoverOptions): Element {
-  const { id, anchor, open, onOpenChange, trigger, menu, maxHeight } = options;
+  const { id, anchor, mouseButton, focus, open, onOpenChange, trigger, menu, maxHeight } = options;
   return Popover.new(id)
     .id(id)
     .anchor(anchor)
+    .when(mouseButton !== undefined, (el) => el.mouse_button(mouseButton!))
+    .when(focus !== undefined, (el) => el.track_focus(focus!))
     .open(open)
     .on_open_change(onOpenChange)
     .trigger(trigger)

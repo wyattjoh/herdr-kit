@@ -28,6 +28,21 @@ describe("menuPopover", () => {
     expect(nodeOf(options.trigger).click).toBeUndefined();
   });
 
+  test("configures native right click without adding a competing trigger handler", () => {
+    const options = menuOptions();
+    const node = nodeOf(
+      menuPopover({
+        ...options,
+        mouseButton: "right",
+        open: true,
+        menu: () => div().id("actions"),
+      }),
+    );
+    expect(node.styles.mouse_button).toBe("right");
+    expect(node.styles.on_open_change).toBe(options.onOpenChange);
+    expect(nodeOf(options.trigger).click).toBeUndefined();
+  });
+
   test("builds open content once and caps it only when requested", () => {
     let built = 0;
     const content = () => {

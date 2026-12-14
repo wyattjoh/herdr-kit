@@ -28,6 +28,27 @@ export const menuPanel = (t: Theme, width: number, padding: number = MENU.paddin
     .on_mouse_down("right", (_event, cx) => cx.stop_propagation());
 
 /**
+ * Options for a compact menu built from standard menu row descriptors.
+ */
+export type ActionMenuOptions = {
+  id: string;
+  width: number;
+  items: readonly MenuRowOptions[];
+};
+
+/**
+ * Renders an action menu surface; use it inline or as the content of a popover.
+ * @param t The theme.
+ * @param options The surface identity, width, and ordered actions.
+ * @returns A menu whose item callbacks, selection, and dismissal are caller-owned.
+ */
+export function actionMenu(t: Theme, options: ActionMenuOptions): Element {
+  return menuPanel(t, options.width)
+    .id(options.id)
+    .children(options.items.map((item) => menuRow(t, item)));
+}
+
+/**
  * What a {@link menuRow} shows and does.
  */
 export type MenuRowOptions = {

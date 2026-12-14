@@ -9,7 +9,7 @@ Inside a `card`, pick by what the content is:
 | Content                                       | Component                                             |
 | --------------------------------------------- | ----------------------------------------------------- |
 | a record (mark, key, title, trailing parts)   | `listRow`                                             |
-| records grouped by state, collapsible         | `groupBlock` holding `listRow`s                       |
+| records grouped by state, collapsible         | `groupedList` holding `listRow`s                      |
 | a custom clickable row                        | `cardRow(t, id, hover?, first?)`, then set its height |
 | a row whose buttons, not the row, are targets | `staticRow(t, id, first?)`                            |
 | a multi-line item such as a comment           | `cardItem(t, id, first?)`                             |
@@ -21,6 +21,10 @@ In a card without groups, pass `first: true` to the first row so it skips the to
 ### listRow(t, { id, title, mark?, label?, titleRole?, trailing?, height?, tooltip?, first?, onClick? })
 
 `mark` is usually `statusMark(t, icon, role, tooltip?)` (a tooltip needs this helper, since an `svg` cannot carry one). `label` is the muted key before the title. `titleRole` dims a canceled row (`"dim"`). `trailing` holds `chipRow([...])`, `rowNote(t, text)` or `progressBar(t, { done, total, tone?, empty? })`, whose fixed width lines bars up down the list. Height defaults to `ROW.list`; without `onClick` the row is static.
+
+### groupedList(t, { id, header, groups, empty? })
+
+Pass ordered groups with stable IDs, caller-owned `open` and `toggle`, row elements, and display counts (which may exceed loaded rows). The list supplies card framing and first/last styling; it does not decide grouping or load more rows.
 
 ### groupBlock(t, motionScope, { id, label, tone, count, rows, rowHeight, open, first, last, toggle, measure? })
 
