@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.12.0...ui-v0.13.0) (2026-12-14)
+
+
+### Features
+
+* **ui:** add flyout menus ([bcb022b](https://github.com/wyattjoh/herdr-kit/commit/bcb022b780579028fdbbfa3a1a03030310374548))
+
 ## [0.12.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.11.0...ui-v0.12.0) (2026-12-14)
 
 
