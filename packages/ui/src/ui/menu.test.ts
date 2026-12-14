@@ -5,7 +5,7 @@ import { div } from "gpui-kit";
 import { HERDR_ICONS } from "../icons";
 import { MENU } from "../menu-metrics";
 import { MENU_ROW_STYLE } from "../tokens";
-import { actionMenu, menuPanel, menuRow } from "./menu";
+import { actionMenu, flyoutMenu, menuPanel, menuRow, type FlyoutMenuOptions } from "./menu";
 
 test("actionMenu keeps order and delegates enabled and disabled rows to menuRow", () => {
   const root = nodeOf(
@@ -22,6 +22,114 @@ test("actionMenu keeps order and delegates enabled and disabled rows to menuRow"
   expect(root.children.map((row) => row.styles.id)).toEqual(["move", "archive"]);
   expect(byId(root, "move")?.click).toBeDefined();
   expect(byId(root, "archive")?.click).toBeUndefined();
+});
+
+describe("flyoutMenu", () => {
+  const options = (activeId: string | undefined): FlyoutMenuOptions => ({
+    id: "actions",
+    items: [
+      { id: "copy", label: "Copy", onClick: () => {} },
+      {
+        id: "move",
+        label: "Move",
+        submenu: () => ({ rows: [div().id("target").h(MENU.row)] }),
+      },
+      {
+        id: "assign",
+        label: "Assign",
+        submenu: () => ({
+          header: div().id("search"),
+          rows: Array.from({ length: 20 }, (_, i) => div().id(`choice-${i}`).h(MENU.row)),
+        }),
+      },
+      { id: "locked", label: "Locked", disabled: true, submenu: () => ({ rows: [] }) },
+      { id: "note", label: "Note" },
+    ],
+    activeId,
+    onActiveChange: () => {},
+  });
+
+  test("requests the same opener for hover and click, and ignores pointer exits", () => {
+    const changes: (string | undefined)[] = [];
+    const ctx = { stop_propagation: () => {} } as never;
+    const onActiveChange = (id: string | undefined) => changes.push(id);
+    const closed = flyoutMenu(t, { ...options(undefined), onActiveChange });
+
+    byId(closed, "move")?.hoverChange?.(true, ctx);
+    byId(closed, "move")?.click?.(undefined, ctx);
+    expect(changes).toEqual(["move", "move"]);
+
+    const open = flyoutMenu(t, { ...options("move"), onActiveChange });
+    const parentRow = byId(open, "move");
+    expect(parentRow?.styles.selected).toBe(true);
+    parentRow?.hoverChange?.(false, ctx); // crossing to the child
+    parentRow?.hoverChange?.(true, ctx); // returning from the child
+    expect(changes).toEqual(["move", "move"]);
+
+    expect(byId(open, "locked")?.hoverChange).toBeUndefined();
+    expect(byId(open, "locked")?.click).toBeUndefined();
+    expect(byId(open, "note")?.hoverChange).toBeUndefined();
+    byId(open, "assign")?.hoverChange?.(true, ctx);
+    byId(open, "copy")?.hoverChange?.(true, ctx);
+    expect(changes).toEqual(["move", "move", "assign", undefined]);
+    expect(byId(flyoutMenu(t, options("locked")), "actions-child")).toBeUndefined();
+  });
+
+  test("keeps the parent and popup bounds stable as a short or tall child opens", () => {
+    const closed = nodeOf(flyoutMenu(t, options(undefined)));
+    const short = nodeOf(flyoutMenu(t, options("move")));
+    const tall = nodeOf(flyoutMenu(t, options("assign")));
+    expect(closed.styles).toMatchObject({
+      w: MENU.width + MENU.gap + MENU.flyoutWidth,
+      h: MENU.padding * 2 + 5 * MENU.row,
+      gap: MENU.gap,
+    });
+    expect(short.styles).toEqual(closed.styles);
+    expect(tall.styles).toEqual(closed.styles);
+    for (const root of [closed, short, tall]) {
+      expect(root.children[0]).toMatchObject({
+        styles: { id: "actions-parent", w: MENU.width, h: MENU.padding * 2 + 5 * MENU.row },
+      });
+    }
+    expect(closed.children).toHaveLength(1);
+    expect(short.children[1]).toMatchObject({
+      children: [{ styles: { id: "actions-child", w: MENU.flyoutWidth } }],
+    });
+    expect(short.children[1]).toMatchObject({ styles: { pt: MENU.row } });
+    expect(byId(short, "target")).toBeDefined();
+    expect(tall.children[1]).toMatchObject({ styles: { pt: 2 * MENU.row - MENU.inputHeight } });
+    const child = byId(tall, "actions-child");
+    expect(child?.calls.filter((call) => call === "on_mouse_down")).toHaveLength(2);
+    expect(child?.children[0]).toMatchObject({ styles: { h: MENU.inputHeight } });
+    expect(byId(tall, "actions-choices")?.styles).toMatchObject({ h: 3 * MENU.row });
+    expect(byId(tall, "actions-choices")?.calls).toContain("overflow_y_scroll");
+    expect(byId(tall, "choice-19")).toBeDefined();
+    expect(byId(tall, "target")).toBeUndefined();
+  });
+
+  test("reserves a full choice below a header without building a closed child", () => {
+    let builds = 0;
+    const single: FlyoutMenuOptions = {
+      ...options(undefined),
+      items: [
+        {
+          id: "searchable",
+          label: "Search",
+          submenu: () => {
+            builds++;
+            return { header: div(), rows: [div().h(MENU.row)] };
+          },
+        },
+      ],
+    };
+    const closed = nodeOf(flyoutMenu(t, single));
+    expect(builds).toBe(0);
+    const open = nodeOf(flyoutMenu(t, { ...single, activeId: "searchable" }));
+    expect(builds).toBe(1);
+    expect(open.styles).toEqual(closed.styles);
+    expect(open.styles.h).toBe(MENU.padding * 2 + MENU.inputHeight + MENU.row);
+    expect(byId(open, "actions-choices")?.styles.h).toBe(MENU.row);
+  });
 });
 
 describe("menuPanel", () => {

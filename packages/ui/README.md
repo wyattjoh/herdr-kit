@@ -47,7 +47,7 @@ const ICONS = panelIcons("my-panel"); // ICONS.openInBrowser === "mods/my-panel/
 
 `brand` accepts an optional `icon`; omit it for a name-only brand with no icon element or icon gap. `crumbPicker` uses each option's `key` for row ids, selection and `pick`; if omitted, it falls back to `name`. Its optional `search` accepts a caller-owned `InputState`, query and key context; search filters rows case-insensitively without changing the selected crumb. The picker shows up to 12 32px rows in a 320px-wide menu, with its search field fixed above the scrolling choices. Its choice `icon` and `color`, and the picker's `chosen` value, may also be omitted (no icon, muted icon color, and the "any" choice). `labelChip` and `toggleChip` accept an optional `color`; omitting it uses the muted icon color or draws no dot. `panelFrame`'s `floatWidth` and `panelBody`'s `scrollCap` may be omitted for a pane. `topBar`'s `floating` and `toolRow`'s `fixed` default to `false`. `fitLabels` retains its required positional width argument; for a wrapping pane, pass its tools directly instead of calling it. Explicit `undefined` remains equivalent to omission for optional option-bag fields. `titleRow` accepts `trailingId` to preserve an existing slot identity such as `page-title-copy`. `panelBody` accepts a separate `contentId` and an optional `measure({ width, height })` callback on the outer body. `button` accepts `spin` in milliseconds and an opt-in `truncateLabel` for a constrained, ellipsized label. `toneMap` includes the `accent` tone for the host theme's accent role. `stateBlock` accepts an optional root `id`; `errorState` accepts a tone and defaults to `danger`.
 
-For board-style sections, use `groupedList` with caller-owned groups, fold state, and counts. `recordHeader` combines optional breadcrumb and metadata bands with `titleRow`; `decorateTitle` adds interaction without changing trailing controls. `actionMenu` renders ordered menu rows inline or inside `menuPopover`. Set `mouseButton: "right"` for a native row-anchored context menu and optionally pass a `focus` handle. Pointer placement, flyouts, and action callbacks remain caller-owned.
+For board-style sections, use `groupedList` with caller-owned groups, fold state, and counts. `recordHeader` combines optional breadcrumb and metadata bands with `titleRow`; `decorateTitle` adds interaction without changing trailing controls. `actionMenu` renders ordered menu rows inline or inside `menuPopover`. Set `mouseButton: "right"` for a native row-anchored context menu and optionally pass a `focus` handle. Use `flyoutMenu` as the popup content for a Tasks-style submenu that opens alongside its parent on hover or click. The caller supplies the active row ID, handles keyboard input and actions, and clears the active row on dismissal. When there is an enabled submenu opener, the component reserves space to the right and keeps the popup's width and height fixed as the submenu opens. Pointer placement is separate.
 
 ## Pending overlay
 
@@ -126,7 +126,7 @@ export default class Panel extends View {
 }
 ```
 
-[examples/gallery/main.ts](examples/gallery/main.ts) uses every piece once.
+[examples/gallery/main.ts](examples/gallery/main.ts) shows how to compose the package's components in a mod.
 
 ## Development
 

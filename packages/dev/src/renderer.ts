@@ -15,6 +15,7 @@ export type Node = {
   calls: string[];
   click: ((event: unknown, cx: unknown) => void) | undefined;
   hoverStyles: Record<string, unknown>;
+  hoverChange?: (hovered: boolean, cx: never) => void;
 };
 
 const NODE = Symbol("herdr-dev-node");
@@ -338,6 +339,12 @@ function element(kind: string): unknown {
         return (click: Node["click"]) => {
           target.click = click;
           target.calls.push("on_click");
+          return builder;
+        };
+      if (key === "on_hover")
+        return (hoverChange: NonNullable<Node["hoverChange"]>) => {
+          target.hoverChange = hoverChange;
+          target.calls.push("on_hover");
           return builder;
         };
       if (key === "hover")

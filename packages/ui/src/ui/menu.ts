@@ -2,8 +2,9 @@
 import { div, svg, type Context, type Element } from "gpui-kit";
 import { h_flex, Input, type InputState, v_flex } from "gpui-base";
 import { HERDR_ICONS } from "../icons";
-import { MENU } from "../menu-metrics";
+import { choicesHeight, flyoutTop, MENU, menuMetrics } from "../menu-metrics";
 import { MENU_ROW_STYLE, MENU_SURFACE } from "../tokens";
+import { menuScrollList } from "./popover";
 import type { Theme } from "./theme";
 
 /**
@@ -134,6 +135,126 @@ export function menuRow(t: Theme, options: MenuRowOptions): Element {
     .when(options.checked === true, (el) =>
       el.child(svg(HERDR_ICONS.check).size(MENU.icon).flex_none().text_color(t.foreground)),
     );
+}
+
+/**
+ * An action or an opener for a submenu. Choice rows use the same height as {@link menuRow}.
+ */
+export type FlyoutMenuItem = Omit<MenuRowOptions, "flyout" | "onClick"> &
+  (
+    | { onClick?: MenuRowOptions["onClick"]; submenu?: never }
+    | {
+        onClick?: never;
+        /**
+         * Builds the currently open submenu. An optional fixed header is sized like a
+         * {@link menuInput}. Supply an empty-state row when there are no choices to show.
+         */
+        submenu: () => { rows: readonly Element[]; header?: Element };
+      }
+  );
+
+/**
+ * The parent rows and controlled submenu state for {@link flyoutMenu}.
+ */
+export type FlyoutMenuOptions = {
+  id: string;
+  width?: number;
+  flyoutWidth?: number;
+  items: readonly FlyoutMenuItem[];
+  /**
+   * The ID of the open submenu's parent row, or undefined.
+   */
+  activeId: string | undefined;
+  /**
+   * Requests opening a submenu or closing it when entering an enabled direct action.
+   */
+  onActiveChange: (id: string | undefined, cx: Context) => void;
+};
+
+/**
+ * Renders a Tasks-style action menu with a submenu to its right in the same floating surface.
+ * Use as the content of a single popover or popup. It reserves the submenu's space while
+ * closed so native edge fitting doesn't shift the parent as the pointer opens a child.
+ * @param t The theme.
+ * @param options Parent rows, active submenu, and change callback. The caller owns keyboard
+ * navigation and must clear activeId when dismissing the enclosing surface.
+ * @returns The parent and, when active, an adjacent scrollable submenu.
+ */
+export function flyoutMenu(t: Theme, options: FlyoutMenuOptions): Element {
+  const { id, items, activeId, onActiveChange } = options;
+  const metrics = menuMetrics({
+    rows: items.length,
+    width: options.width ?? MENU.width,
+    flyoutWidth: options.flyoutWidth ?? MENU.flyoutWidth,
+  });
+  const hasFlyouts = items.some((item) => item.disabled !== true && item.submenu !== undefined);
+  // Even a one-row parent needs room for a child heading and one full choice.
+  const surfaceHeight = hasFlyouts
+    ? Math.max(metrics.height, metrics.padding * 2 + metrics.inputHeight + metrics.row)
+    : metrics.height;
+  const change = (next: string | undefined, cx: Context) => {
+    if (next !== activeId) onActiveChange(next, cx);
+  };
+  const renderParentRow = (item: FlyoutMenuItem) => {
+    const flyout = item.submenu !== undefined;
+    const onClick = flyout ? (cx: Context) => change(item.id, cx) : item.onClick;
+    const row = menuRow(t, {
+      ...item,
+      flyout,
+      selected: item.selected === true || (flyout && item.id === activeId && !item.disabled),
+      onClick,
+    });
+    if (item.disabled || onClick === undefined) return row;
+    return row.on_hover((hovered, cx) => {
+      // Don't close on exit: the pointer may be crossing the gap into the child.
+      if (hovered) change(flyout ? item.id : undefined, cx);
+    });
+  };
+
+  const surface = h_flex()
+    .id(id)
+    .flex_none()
+    .items_start()
+    .gap(metrics.gap)
+    .w(metrics.width + (hasFlyouts ? metrics.gap + metrics.flyoutWidth : 0))
+    .h(surfaceHeight)
+    .child(
+      menuPanel(t, metrics.width)
+        .id(`${id}-parent`)
+        .h(metrics.height)
+        .children(items.map(renderParentRow)),
+    );
+
+  const index = items.findIndex(
+    (item) => item.id === activeId && !item.disabled && item.submenu !== undefined,
+  );
+  const submenu = items[index]?.submenu?.();
+  if (!submenu) return surface;
+
+  const { header, rows } = submenu;
+  const headerHeight = header === undefined ? 0 : metrics.inputHeight;
+  const budget = Math.floor((surfaceHeight - metrics.padding * 2 - headerHeight) / metrics.row);
+  const viewport = choicesHeight(metrics, rows.length, budget);
+  const top = flyoutTop(
+    { ...metrics, height: surfaceHeight },
+    index,
+    rows.length,
+    header !== undefined,
+    budget,
+  );
+  return surface.child(
+    div()
+      .flex_none()
+      .pt(top)
+      .child(
+        menuPanel(t, metrics.flyoutWidth)
+          .id(`${id}-child`)
+          .when(header !== undefined, (panel) =>
+            panel.child(div().flex_none().h(headerHeight).child(header!)),
+          )
+          .child(menuScrollList(`${id}-choices`, viewport, rows).h(viewport).flex_none()),
+      ),
+  );
 }
 
 /**

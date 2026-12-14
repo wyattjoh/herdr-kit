@@ -1,6 +1,6 @@
 import { svg, type Context, type Element } from "gpui-kit";
+import { checking } from "herdr";
 import {
-  actionMenu,
   brand,
   button,
   BUTTON_STYLE,
@@ -8,10 +8,12 @@ import {
   crumbBand,
   crumbPicker,
   DANGER_STYLE,
+  flyoutMenu,
   GHOST_STYLE,
   HERDR_ICONS,
   letThrough,
   menuPopover,
+  menuRow,
   panelFooter,
   RAISED_STYLE,
   recordHeader,
@@ -32,8 +34,14 @@ export function chrome(options: {
   onPickerOpen(open: boolean, cx: Context): void;
   recordMenu: boolean;
   onRecordMenuOpen(open: boolean, cx: Context): void;
+  activeFlyout: string | undefined;
+  onFlyoutChange(id: string | undefined, cx: Context): void;
 }): Element[] {
-  const { t, picker, onPickerOpen, recordMenu, onRecordMenuOpen } = options;
+  const { t, picker, onPickerOpen, recordMenu, onRecordMenuOpen, activeFlyout, onFlyoutChange } =
+    options;
+  const copyAs = "gallery-copy-as";
+  // Exercise the open child in the isolated native check, not just the closed trigger.
+  const check = checking();
   return [
     topBar(t, {
       floating: false,
@@ -121,14 +129,32 @@ export function chrome(options: {
             id: "gallery-record-menu",
             anchor: "top_left",
             mouseButton: "right",
-            open: recordMenu,
+            open: check || recordMenu,
             onOpenChange: onRecordMenuOpen,
             trigger: slot,
             menu: () =>
-              actionMenu(t, {
+              flyoutMenu(t, {
                 id: "gallery-record-actions",
                 width: 200,
+                activeId: check ? copyAs : activeFlyout,
+                onActiveChange: onFlyoutChange,
                 items: [
+                  {
+                    id: copyAs,
+                    label: "Copy as…",
+                    submenu: () => ({
+                      rows: ["#42", "Task #42", "Gallery / Task #42"].map((label, i) =>
+                        menuRow(t, {
+                          id: `gallery-copy-as-${i}`,
+                          label,
+                          onClick: (cx) => {
+                            cx.write_to_clipboard(label);
+                            onRecordMenuOpen(false, cx);
+                          },
+                        }),
+                      ),
+                    }),
+                  },
                   {
                     id: "gallery-copy-ref",
                     label: "Copy reference",

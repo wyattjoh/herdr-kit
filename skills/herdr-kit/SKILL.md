@@ -34,19 +34,19 @@ A mod screen built from `@wyattjoh/herdr-ui` should look and behave like the Tas
 
 ## Which component
 
-| Job                                                       | Components                                                                                          | Reference                                          |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Root, top bar, brand, toolbar buttons, tabs, toggle pills | `panelFrame`, `topBar`, `toolRow`, `brand`, `button` + styles, `fitLabels`, `tabBar`, `togglePill`  | [chrome](references/chrome.md)                     |
-| Breadcrumbs and the page title                            | `crumbBand`, `crumb`, `crumbPicker`, `titleRow`, `titleIcon`                                        | [chrome](references/chrome.md)                     |
-| Body, scrolling, footer                                   | `panelBody`, `paneScrollRegion`, `floatScrollRegion`, `panelFooter`                                 | [chrome](references/chrome.md)                     |
-| Lists of records                                          | `cardSection`, `cardHeader`, `card`, `listRow`, `groupBlock`, `statusMark`, `progressBar`           | [content](references/content.md)                   |
-| Other card content                                        | `cardRow`, `staticRow`, `cardItem`, `cardBody`, `cardNote`, `metadataGrid`, `documentCard`          | [content](references/content.md)                   |
-| Badges                                                    | `labelChip`, `toggleChip`, `countChip`, `chipRow`, `colorDot`                                       | [content](references/content.md)                   |
-| Empty, error and loading                                  | `emptyState`, `errorState`, `loadingState`, `toneLine`, `skeletonRows`, `pendingOverlay`            | [content](references/content.md)                   |
-| Menus, pickers, form controls                             | `menuPopover`, `menuPanel`, `menuRow`, `menuInput`, `menuScrollList`, `inputField`, `switchControl` | [menus and inputs](references/menus-and-inputs.md) |
-| Tokens, tones, colors, icons, scroll handles, tests       | `PANEL`…, `TONES`, `darken`, `tint`, `panelIcons`, `RecordScrolls`, the test renderer               | [foundations](references/foundations.md)           |
+| Job                                                       | Components                                                                                                        | Reference                                          |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Root, top bar, brand, toolbar buttons, tabs, toggle pills | `panelFrame`, `topBar`, `toolRow`, `brand`, `button` + styles, `fitLabels`, `tabBar`, `togglePill`                | [chrome](references/chrome.md)                     |
+| Breadcrumbs and the page title                            | `crumbBand`, `crumb`, `crumbPicker`, `titleRow`, `titleIcon`                                                      | [chrome](references/chrome.md)                     |
+| Body, scrolling, footer                                   | `panelBody`, `paneScrollRegion`, `floatScrollRegion`, `panelFooter`                                               | [chrome](references/chrome.md)                     |
+| Lists of records                                          | `cardSection`, `cardHeader`, `card`, `listRow`, `groupBlock`, `statusMark`, `progressBar`                         | [content](references/content.md)                   |
+| Other card content                                        | `cardRow`, `staticRow`, `cardItem`, `cardBody`, `cardNote`, `metadataGrid`, `documentCard`                        | [content](references/content.md)                   |
+| Badges                                                    | `labelChip`, `toggleChip`, `countChip`, `chipRow`, `colorDot`                                                     | [content](references/content.md)                   |
+| Empty, error and loading                                  | `emptyState`, `errorState`, `loadingState`, `toneLine`, `skeletonRows`, `pendingOverlay`                          | [content](references/content.md)                   |
+| Menus, pickers, form controls                             | `menuPopover`, `flyoutMenu`, `menuPanel`, `menuRow`, `menuInput`, `menuScrollList`, `inputField`, `switchControl` | [menus and inputs](references/menus-and-inputs.md) |
+| Tokens, tones, colors, icons, scroll handles, tests       | `PANEL`…, `TONES`, `darken`, `tint`, `panelIcons`, `RecordScrolls`, the test renderer                             | [foundations](references/foundations.md)           |
 
-Read a region's reference before building it. Every option is documented in the JSDoc of the package source (`node_modules/@wyattjoh/herdr-ui/src/ui/*.ts`, or `packages/ui/src/` inside herdr-kit), and `packages/ui/examples/gallery` composes every piece once.
+Read a region's reference before building it. Every option is documented in the JSDoc of the package source (`node_modules/@wyattjoh/herdr-ui/src/ui/*.ts`, or `packages/ui/src/` inside herdr-kit), and `packages/ui/examples/gallery` shows how to compose components in a mod.
 
 ## Entry points
 

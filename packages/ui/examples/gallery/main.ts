@@ -1,4 +1,4 @@
-// A gallery of every @wyattjoh/herdr-ui piece, built the way a consumer builds a mod.
+// A gallery of @wyattjoh/herdr-ui components, built the way a consumer builds a mod.
 // `bun run mod:check` packs the package, installs the tarball into a scratch consumer, bundles
 // this file there and loads it once with `herdr-app check` in an isolated Herdr home.
 import { View, type AsyncContext, type Context, type Element } from "gpui-kit";
@@ -26,6 +26,7 @@ export default class Gallery extends View {
   private open = new Set<string>(["passed"]);
   private picker = false;
   private recordMenu = false;
+  private activeFlyout: string | undefined;
   private document = false;
   private applied = new Set<string>(["bug"]);
   private shown = false;
@@ -73,7 +74,13 @@ export default class Gallery extends View {
         picker: this.picker,
         onPickerOpen: (open, cx) => this.changeState(cx, () => (this.picker = open)),
         recordMenu: this.recordMenu,
-        onRecordMenuOpen: (open, cx) => this.changeState(cx, () => (this.recordMenu = open)),
+        onRecordMenuOpen: (open, cx) =>
+          this.changeState(cx, () => {
+            this.recordMenu = open;
+            this.activeFlyout = undefined;
+          }),
+        activeFlyout: this.activeFlyout,
+        onFlyoutChange: (id, cx) => this.changeState(cx, () => (this.activeFlyout = id)),
       }),
       panelBody({
         contentId: "panel-content",

@@ -12,7 +12,9 @@ Build `menu` from:
 
 `actionMenu(t, { id, width, items })` composes a `menuPanel` and ordered `MenuRowOptions`. Use it inline or as popover content; the caller owns actions and dismissal.
 
-For a native row-anchored context menu, set `mouseButton: "right"` on `menuPopover` and pass the existing row as `trigger`. Optional `focus` forwards the native focus handle. The popover anchors to the row, not the pointer; pointer placement and keyboard flyouts are caller-owned.
+`flyoutMenu(t, { id, width?, flyoutWidth?, items, activeId, onActiveChange })` is an alternative to `actionMenu`. An item can have an `onClick` action or a `submenu: () => ({ rows, header? })`, but not both. Omit both for an inert row. Build choices with `menuRow`; the optional fixed header is the height of `menuInput`. Only the active submenu is built. The adjacent list scrolls within a bounded viewport. Hover or click an enabled opener to request its ID; entering an enabled direct action requests `undefined`. Leaving a row does not close the child, so the pointer can cross the gap. Keep the parent and child in one popover or popup. If an opener is enabled, allow room to its right even while the child is closed; the popup keeps the same width and height as children open and close. Route keyboard input and restore focus in the consumer; clear `activeId` when dismissing the outer menu.
+
+For a native row-anchored context menu, set `mouseButton: "right"` on `menuPopover` and pass the existing row as `trigger`. Optional `focus` forwards the native focus handle. The popover anchors to the row, not the pointer; pointer placement and keyboard routing are caller-owned.
 
 ## Menu sizing
 

@@ -20,7 +20,7 @@
 ## UI conventions
 
 - Preserve parity with the Tasks panel: element chains follow `tasks/herdr/src/view.ts` call order, and shared measurements live in `packages/ui/src/tokens.ts` or `toolbar.ts`. Do not normalize a value without changing Tasks too. Pieces without a Tasks counterpart follow the CI panel in herdr-git-forge; `togglePill` follows both toggles.
-- Keep components domain-neutral. Pass ids, labels, icons, tones, and heights in; consumers map domain states to tones with `toneMap`. `groupedList`, `recordHeader`, `actionMenu`, and `menuPopover` compose board UI; callers own group calculation, open state, and actions.
+- Keep components domain-neutral. Pass ids, labels, icons, tones, and heights in; consumers map domain states to tones with `toneMap`. `groupedList`, `recordHeader`, `actionMenu`, and `menuPopover` compose board UI; callers own group calculation, open state, and actions. Keep `flyoutMenu` inside one floating surface; callers own its active row and keyboard behavior.
 - Write strict TypeScript with extensionless relative imports. Data types use `| undefined` instead of `?`; element-function option bags may use `?` for optional styling.
 - Every export has a multi-line JSDoc comment. Tests live beside modules and use the shared `@wyattjoh/herdr-dev/test/renderer` harness; package-specific theme fixtures stay with their tests.
 - Icons in `packages/ui/assets/icons/` need known provenance and a permissive license recorded in `packages/ui/NOTICE.md`. Do not add Remix Icon glyphs or Tasks Status/Priority artwork.
