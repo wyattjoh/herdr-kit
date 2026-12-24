@@ -78,7 +78,7 @@ export const TITLE = {
    * The narrowest a title stays beside its identifier and trailing control; with less room it
    * takes a line of its own.
    */
-  minWidth: 120,
+  minWidth: 160,
   /**
    * A rough width of one title character, so a short title stays beside them in less room.
    */

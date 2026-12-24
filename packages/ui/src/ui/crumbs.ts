@@ -31,6 +31,11 @@ type CrumbMeta = {
    * Set by the band while the crumb sits in its overflow menu, to close it on navigation.
    */
   dismiss: ((cx: Context) => void) | undefined;
+  /**
+   * An inert copy at its full width, which the band measures while the crumb itself is shrunk.
+   * Without one the crumb keeps its width.
+   */
+  copy: (() => Element) | undefined;
 };
 
 const crumbMeta = new WeakMap<Element, CrumbMeta>();
@@ -53,7 +58,8 @@ export type CrumbOverflow = {
  * The band under the top bar, ruled off above and below, holding the crumbs with a separator
  * between each. It clips; given `overflow`, a trail that doesn't fit keeps its first crumb and
  * the current one (the last marked `current`, else the last) and collapses the others into a
- * "…" crumb that opens a menu of them.
+ * "…" crumb that opens a menu of them. The current crumb then shrinks, its label truncated, to what
+ * is left; one with its own icon, or wrapped by the caller, keeps its width.
  * @param t The theme.
  * @param crumbs The crumbs, root first.
  * @param id The band's id; default `breadcrumb`. Its parts are `<id>-slot-<index>`,
@@ -158,15 +164,27 @@ export function crumbBand(
           }),
         ),
   });
+  const copy = crumbMeta.get(crumbs[kept]!)?.copy;
+  const last =
+    copy === undefined
+      ? slot(kept)
+      : h_flex().id(`${id}-current`).flex_shrink(1).min_w_0().child(crumbs[kept]!);
+  const copies =
+    copy === undefined ? [] : [measure(fit, slotId(kept), h_flex().flex_none()).child(copy())];
   return (
     band
       .relative()
-      .children(separated([slot(0), more, slot(kept)]))
+      .children(separated([slot(0), more, last]))
       // While the menu is shut, the hidden crumbs stay laid out below the clipped band, so their
-      // widths stay current when the trail changes.
+      // widths stay current when the trail changes. So does a full-width copy of the shrunk one.
       .when(!open, (el) =>
         el.child(
-          h_flex().absolute().top(CRUMB.height).left(0).opacity(0).children(hidden.map(slot)),
+          h_flex()
+            .absolute()
+            .top(CRUMB.height)
+            .left(0)
+            .opacity(0)
+            .children([...hidden.map(slot), ...copies]),
         ),
       )
   );
@@ -209,7 +227,15 @@ export function crumb(t: Theme, options: CrumbOptions): Element {
   const { onClick } = options;
   const hold = options.hold ?? letThrough;
   const label = div().child(options.label);
-  const meta: CrumbMeta = { current: options.current === true, dismiss: undefined };
+  const meta: CrumbMeta = {
+    current: options.current === true,
+    dismiss: undefined,
+    // An element can be placed once, so a caller's icon can't be drawn again in a copy.
+    copy:
+      options.icon === undefined && options.truncate !== false
+        ? () => div().flex_none().child(options.label)
+        : undefined,
+  };
   const item = h_flex()
     .id(options.id)
     .min_w_0()
@@ -347,7 +373,29 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
         el.child(svg(HERDR_ICONS.check).size(BUTTON_STYLE.iconSize).flex_none()),
       );
   };
-  const meta: CrumbMeta = { current: options.current, dismiss: undefined };
+  const meta: CrumbMeta = {
+    current: options.current,
+    dismiss: undefined,
+    copy: () =>
+      h_flex()
+        .gap(2)
+        .items_center()
+        .child(
+          h_flex()
+            .gap(CRUMB.itemGap)
+            .items_center()
+            .flex_none()
+            .when(chosen?.icon !== undefined, (el) => el.child(optionIcon(t, chosen!)))
+            .child(div().flex_none().child(chosenName)),
+        )
+        .child(
+          h_flex()
+            .px(PICKER.chevronPaddingX)
+            .items_center()
+            .flex_none()
+            .child(foldChevron(t, true)),
+        ),
+  };
   const label = hold(
     h_flex()
       .id(`${options.id}-crumb`)
@@ -367,6 +415,7 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
   );
   const chevron = h_flex()
     .id(`${options.id}-chevron`)
+    .flex_none()
     .px(PICKER.chevronPaddingX)
     .items_center()
     .cursor_pointer()
