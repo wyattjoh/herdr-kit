@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.15.0...ui-v0.15.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ui:** keep the current crumb's switcher in view and give titles their own line sooner ([1e295e6](https://github.com/wyattjoh/herdr-kit/commit/1e295e66c35414c64d8a9cdb7f39e8cd2a95c440))
+
 ## [0.15.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.14.0...ui-v0.15.0) (2026-12-24)
 
 
