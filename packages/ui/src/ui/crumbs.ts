@@ -30,7 +30,7 @@ type CrumbMeta = {
   /**
    * Set by the band while the crumb sits in its overflow menu, to close it on navigation.
    */
-  dismiss?: (cx: Context) => void;
+  dismiss: ((cx: Context) => void) | undefined;
 };
 
 const crumbMeta = new WeakMap<Element, CrumbMeta>();
@@ -113,19 +113,17 @@ export function crumbBand(
 
   const hidden = crumbs.map((_, index) => index).filter((i) => i !== 0 && i !== kept);
   const open = fit.isOpen(id);
-  const close = (cx: Context) => {
-    fit.setOpen(id, false);
+  const setOpen = (next: boolean, cx: Context) => {
+    fit.setOpen(id, next);
     cx.notify();
   };
+  const close = (cx: Context) => setOpen(false, cx);
   const hold = overflow.hold ?? letThrough;
   const more = menuPopover({
     id: `${id}-more-menu`,
     anchor: "top_left",
     open,
-    onOpenChange: (next, cx) => {
-      fit.setOpen(id, next);
-      cx.notify();
-    },
+    onOpenChange: setOpen,
     trigger: hold(
       h_flex()
         .id(`${id}-more`)
@@ -146,11 +144,13 @@ export function crumbBand(
             const meta = crumbMeta.get(item);
             if (meta !== undefined) meta.dismiss = close;
             return (
-              h_flex()
+              v_flex()
                 .h(MENU.row)
                 .flex_none()
                 .px(MENU_ROW_STYLE.paddingX)
-                .items_center()
+                .justify_center()
+                .rounded(MENU_ROW_STYLE.radius)
+                .hover((style) => style.bg(t.hover))
                 // A crumb the caller wrapped can't be told to close the menu; the release can.
                 .when(meta === undefined, (el) => el.on_mouse_up("left", (_event, cx) => close(cx)))
                 .child(item)
@@ -209,7 +209,7 @@ export function crumb(t: Theme, options: CrumbOptions): Element {
   const { onClick } = options;
   const hold = options.hold ?? letThrough;
   const label = div().child(options.label);
-  const meta: CrumbMeta = { current: options.current === true };
+  const meta: CrumbMeta = { current: options.current === true, dismiss: undefined };
   const item = h_flex()
     .id(options.id)
     .min_w_0()
@@ -331,7 +331,10 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
       .text_size(TEXT.label)
       .text_color(isChosen ? t.foreground : t.muted)
       .hover((style) => style.bg(t.hover))
-      .on_click((_event, cx) => options.pick(keyOf(choice), cx))
+      .on_click((_event, cx) => {
+        meta.dismiss?.(cx);
+        options.pick(keyOf(choice), cx);
+      })
       .when(choice?.icon !== undefined, (el) => el.child(optionIcon(t, choice!)))
       .child(
         div()
@@ -344,7 +347,7 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
         el.child(svg(HERDR_ICONS.check).size(BUTTON_STYLE.iconSize).flex_none()),
       );
   };
-  const meta: CrumbMeta = { current: options.current };
+  const meta: CrumbMeta = { current: options.current, dismiss: undefined };
   const label = hold(
     h_flex()
       .id(`${options.id}-crumb`)
@@ -458,20 +461,22 @@ export type TitleRowOptions = {
 /**
  * Whether the title has too little room beside what shares its line. Needs one layout first.
  */
-function titleStacks(options: TitleRowOptions, id: string, trailingId: string): boolean {
+function titleStacks(
+  options: TitleRowOptions,
+  id: string,
+  trailingId: string,
+  hasLead: boolean,
+): boolean {
   const { fit, title } = options;
   const width = fit?.width(id);
   if (fit === undefined || width === undefined) return false;
   const beside = [
-    hasLead(options) ? fit.width(`${id}-lead`) : undefined,
+    hasLead ? fit.width(`${id}-lead`) : undefined,
     options.trailing === undefined ? undefined : fit.width(trailingId),
   ].filter((part) => part !== undefined);
   const room = beside.reduce((left, part) => left - part - TITLE.gap, width - PANEL.padding * 2);
   return room < Math.min(TITLE.minWidth, title.length * TITLE.characterWidth);
 }
-
-const hasLead = (options: TitleRowOptions): boolean =>
-  options.icon !== undefined || (options.identifier ?? "") !== "";
 
 /**
  * The page's title in a row of its own under the breadcrumb band, ruled off below.
@@ -486,15 +491,17 @@ export function titleRow(t: Theme, options: TitleRowOptions): Element {
   const lineBox = (partId: string, child: Element) =>
     h_flex().id(partId).flex_none().h(TITLE.lineHeight).items_center().child(child);
   const title = div().min_w_0().text_color(t.foreground).child(options.title);
-  const stacked = titleStacks(options, id, trailingId);
   const lead: Element[] = [];
   if (options.icon !== undefined) lead.push(lineBox(`${id}-icon`, options.icon));
   if ((options.identifier ?? "") !== "")
     lead.push(div().flex_none().text_color(t.muted).child(options.identifier!));
+  const stacked = titleStacks(options, id, trailingId, lead.length > 0);
   const trailing =
     options.trailing === undefined ? undefined : lineBox(trailingId, options.trailing);
-  const slot = (stacked ? title.w_full() : title.flex_1()) as Element;
-  const decorated = options.decorateTitle?.(slot) ?? slot;
+  const slot: Element = stacked ? title.w_full() : title.flex_1();
+  const wrapped = options.decorateTitle?.(slot) ?? slot;
+  // A caller's wrapper, not the slot inside it, is what takes the line.
+  const decorated = stacked && options.decorateTitle ? div().w_full().child(wrapped) : wrapped;
   const row = h_flex()
     .id(id)
     .flex_none()

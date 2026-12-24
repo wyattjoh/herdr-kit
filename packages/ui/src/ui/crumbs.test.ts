@@ -3,7 +3,7 @@ import { byId, nodeOf, texts } from "@wyattjoh/herdr-dev/test/renderer";
 import { div, type Element } from "gpui-kit";
 import { LayoutFit } from "../layout-fit";
 import { THEME as t } from "../test/theme";
-import { crumb, crumbBand, recordHeader, titleRow } from "./crumbs";
+import { crumb, crumbBand, crumbPicker, recordHeader, titleRow } from "./crumbs";
 
 test("recordHeader stacks the bands and decorates only the title slot", () => {
   const root = recordHeader(t, {
@@ -132,4 +132,45 @@ test("crumbBand clips and keeps every crumb without a fit", () => {
   const band = crumbBand(t, trail());
   expect(nodeOf(band).calls).toContain("overflow_hidden");
   expect(texts(band)).toHaveLength(7);
+});
+
+test("titleRow gives a decorated title the full line through its wrapper", () => {
+  const fit = new LayoutFit();
+  const render = () =>
+    titleRow(t, {
+      identifier: "COORD-618",
+      title: "A long title that cannot fit beside anything",
+      decorateTitle: (slot) => div().id("menu").child(slot),
+      fit,
+    });
+  const first = render();
+  layout(first, "page-title", 200);
+  layout(first, "page-title-lead", 100);
+  expect((nodeOf(render()).children.at(-1) as ReturnType<typeof nodeOf>).calls).toContain("w_full");
+});
+
+test("crumbBand closes its menu when a hidden picker picks", () => {
+  const fit = new LayoutFit();
+  const picked: (string | undefined)[] = [];
+  const render = () => {
+    const crumbs = trail();
+    crumbs[1] = crumbPicker(t, {
+      id: "project",
+      any: "All",
+      choices: [{ name: "Kit" }],
+      open: true,
+      current: false,
+      browse: () => {},
+      pick: (key) => picked.push(key),
+      setOpen: () => {},
+    });
+    return crumbBand(t, crumbs, "breadcrumb", { fit });
+  };
+  const first = render();
+  layout(first, "breadcrumb", 260);
+  for (let index = 0; index < 4; index += 1) layout(first, `breadcrumb-slot-${index}`, 80);
+  fit.setOpen("breadcrumb", true);
+  byId(render(), "project-Kit")!.click!({}, cx);
+  expect(picked).toEqual(["Kit"]);
+  expect(fit.isOpen("breadcrumb")).toBe(false);
 });

@@ -4,8 +4,8 @@ import { LayoutFit } from "./layout-fit";
 test("LayoutFit reports only changed widths", () => {
   const fit = new LayoutFit();
   expect(fit.width("a")).toBeUndefined();
-  expect(fit.measured("a", 100)).toBe(true);
-  expect(fit.measured("a", 100)).toBe(false);
+  expect(fit.record("a", 100)).toBe(true);
+  expect(fit.record("a", 100)).toBe(false);
   expect(fit.width("a")).toBe(100);
 });
 

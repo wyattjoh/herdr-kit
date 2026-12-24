@@ -99,7 +99,7 @@ export const CRUMB = {
   /**
    * The separator's rough width, for deciding whether a trail fits.
    */
-  separatorWidth: 5,
+  separatorWidth: 7,
   /**
    * The crumb standing for the collapsed levels.
    */
