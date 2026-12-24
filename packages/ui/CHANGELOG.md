@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.14.0...ui-v0.15.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** reflow title row, metadata grid and breadcrumbs at narrow widths ([8ccbdf8](https://github.com/wyattjoh/herdr-kit/commit/8ccbdf86705157b1ba86e81ccd91480eaa4d0215))
+
+
+### Bug Fixes
+
+* **ui:** keep decorated titles full width and close the crumb menu on picks ([e5c5854](https://github.com/wyattjoh/herdr-kit/commit/e5c58545b236c0b209eeb35e191fabca11e213e4))
+
 ## [0.14.0](https://github.com/wyattjoh/herdr-kit/compare/ui-v0.13.0...ui-v0.14.0) (2026-12-14)
 
 
