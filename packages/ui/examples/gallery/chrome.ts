@@ -11,6 +11,7 @@ import {
   flyoutMenu,
   GHOST_STYLE,
   HERDR_ICONS,
+  type LayoutFit,
   letThrough,
   menuPopover,
   menuRow,
@@ -30,6 +31,7 @@ import { ICONS, BUNDLED, noop } from "./shared";
  */
 export function chrome(options: {
   t: Theme;
+  fit: LayoutFit;
   picker: boolean;
   onPickerOpen(open: boolean, cx: Context): void;
   recordMenu: boolean;
@@ -37,8 +39,16 @@ export function chrome(options: {
   activeFlyout: string | undefined;
   onFlyoutChange(id: string | undefined, cx: Context): void;
 }): Element[] {
-  const { t, picker, onPickerOpen, recordMenu, onRecordMenuOpen, activeFlyout, onFlyoutChange } =
-    options;
+  const {
+    t,
+    fit,
+    picker,
+    onPickerOpen,
+    recordMenu,
+    onRecordMenuOpen,
+    activeFlyout,
+    onFlyoutChange,
+  } = options;
   const copyAs = "gallery-copy-as";
   // Exercise the open child in the isolated native check, not just the closed trigger.
   const check = checking();
@@ -93,37 +103,43 @@ export function chrome(options: {
     }),
     recordHeader(t, {
       id: "gallery-record",
-      breadcrumbs: crumbBand(t, [
-        crumbPicker(t, {
-          id: "repo",
-          any: "All repos",
-          choices: [
-            {
-              name: "herdr-ui",
-              key: "repo-uuid",
-              icon: HERDR_ICONS.gitBranch,
-              color: undefined,
-            },
-          ],
-          chosen: "repo-uuid",
-          open: picker,
-          current: false,
-          browse: noop,
-          pick: noop,
-          setOpen: onPickerOpen,
-          hold: letThrough,
-        }),
-        crumb(t, {
-          id: "crumb-home",
-          label: "Home",
-          icon: svg(BUNDLED.house).size(BUTTON_STYLE.iconSize).flex_none(),
-          onClick: noop,
-        }),
-        crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
-        crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
-      ]),
+      breadcrumbs: crumbBand(
+        t,
+        [
+          crumbPicker(t, {
+            id: "repo",
+            any: "All repos",
+            choices: [
+              {
+                name: "herdr-ui",
+                key: "repo-uuid",
+                icon: HERDR_ICONS.gitBranch,
+                color: undefined,
+              },
+            ],
+            chosen: "repo-uuid",
+            open: picker,
+            current: false,
+            browse: noop,
+            pick: noop,
+            setOpen: onPickerOpen,
+            hold: letThrough,
+          }),
+          crumb(t, {
+            id: "crumb-home",
+            label: "Home",
+            icon: svg(BUNDLED.house).size(BUTTON_STYLE.iconSize).flex_none(),
+            onClick: noop,
+          }),
+          crumb(t, { id: "crumb-pr", label: "#42", onClick: noop }),
+          crumb(t, { id: "crumb-run", label: "Run #119", current: true, truncate: false }),
+        ],
+        "breadcrumb",
+        { fit },
+      ),
       title: {
         id: "page-title",
+        fit,
         decorateTitle: (slot) =>
           menuPopover({
             id: "gallery-record-menu",

@@ -108,4 +108,18 @@ describe("metadataGrid", () => {
     const valueRow = byId(grid, "metadata-status")!.children[1] as ReturnType<typeof nodeOf>;
     expect(valueRow.styles.gap).toBe(METADATA_GRID.valueGap);
   });
+
+  test("wraps cells no narrower than 110 px", () => {
+    const grid = metadataGrid(t, {
+      id: "page-metadata",
+      cells: [
+        { id: "status", slotId: "slot-status", label: "Status", value: "Active" },
+        { id: "owner", slotId: "slot-owner", label: "Owner", value: "Herdr UI" },
+      ],
+    });
+    expect(nodeOf(grid).calls).toContain("flex_wrap");
+    for (const id of ["slot-status", "slot-owner"]) expect(byId(grid, id)!.styles.min_w).toBe(110);
+    // Every cell rules off its top, so a wrapped line is separated from the one above.
+    expect(byId(grid, "page-metadata-owner")!.styles.border_t).toBe(1);
+  });
 });

@@ -37,15 +37,17 @@ A tab-row toggle that shows or hides something, lit with `LIT_STYLE` while it is
 
 ## Breadcrumbs
 
-- `crumbBand(t, crumbs, id?)` lays crumbs root first and inserts the separators.
+- `crumbBand(t, crumbs, id?, overflow?)` lays crumbs root first, inserts the separators and clips. Pass `overflow: { fit, hold? }`, with a `LayoutFit` the view owns, to keep the first and current crumbs whole when the trail doesn't fit and collapse the others into a "…" menu.
 - `crumb(t, { id, label, icon?, current?, onClick?, tooltip?, truncate?, hold? })`: `icon` is an `Element`; mark the last crumb `current`; set `truncate: false` for keys like `#42` that must keep their width.
 - `crumbPicker(t, options)` is a crumb whose chevron opens a list of alternatives. It is fully controlled: `open` with `setOpen(open, cx)`, `chosen` (a choice's `key`, else its `name`; omitted means the `any` choice), `pick(key | undefined, cx)`, and `browse(cx)` when the crumb itself is pressed. Choices are `{ name, key?, icon?, color? }`. For a searchable list pass `search: { input, query, context }`: the view owns the `InputState` and keeps `query` in sync; filtering never changes the chosen label.
 
-## titleRow(t, { title, identifier?, icon?, trailing?, id?, trailingId?, decorateTitle? })
+## titleRow(t, { title, identifier?, icon?, trailing?, id?, trailingId?, decorateTitle?, fit? })
 
 The page title under the crumbs. Build `icon` with `titleIcon(t, path, color?)`; `trailing` holds one control such as a Copy ID `button`. `trailingId` keeps an existing slot id stable.
 
 `decorateTitle` applies interaction to the title slot only, not to the trailing action.
+
+Pass the view's `LayoutFit` as `fit` so a title with less than `TITLE.minWidth` beside the identifier and trailing control drops to its own full-width line. It records widths and calls `cx.notify()` itself.
 
 ## recordHeader(t, { id, title, breadcrumbs?, metadata? })
 
