@@ -74,6 +74,15 @@ export const TITLE = {
   iconSize: 16,
   paddingY: 10,
   gap: 8,
+  /**
+   * The narrowest a title stays beside its identifier and trailing control; with less room it
+   * takes a line of its own.
+   */
+  minWidth: 120,
+  /**
+   * A rough width of one title character, so a short title stays beside them in less room.
+   */
+  characterWidth: 9,
 } as const;
 
 /**
@@ -87,6 +96,14 @@ export const CRUMB = {
    */
   itemGap: 5,
   separator: "›",
+  /**
+   * The separator's rough width, for deciding whether a trail fits.
+   */
+  separatorWidth: 5,
+  /**
+   * The crumb standing for the collapsed levels.
+   */
+  ellipsis: "…",
 } as const;
 
 /**
@@ -156,6 +173,10 @@ export const SKELETON = {
  * A compact grid of labeled properties, like the record detail header.
  */
 export const METADATA_GRID = {
+  /**
+   * The narrowest a cell gets before the grid wraps.
+   */
+  minCellWidth: 110,
   /**
    * The property cell's horizontal inset.
    */

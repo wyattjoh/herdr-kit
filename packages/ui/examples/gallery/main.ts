@@ -5,6 +5,7 @@ import { View, type AsyncContext, type Context, type Element } from "gpui-kit";
 import { InputState } from "gpui-base";
 import { theme } from "herdr";
 import {
+  LayoutFit,
   letThrough,
   paneScrollRegion,
   panelBody,
@@ -33,6 +34,7 @@ export default class Gallery extends View {
   private search: InputState | undefined;
   private field: InputState | undefined;
   private reveal = new PendingReveal();
+  private fit = new LayoutFit();
 
   init(_props: unknown, _cx: AsyncContext): void {
     this.search = InputState.new({ placeholder: "Search" });
@@ -71,6 +73,7 @@ export default class Gallery extends View {
     return panelFrame(t, MOD_ID).children([
       ...chrome({
         t,
+        fit: this.fit,
         picker: this.picker,
         onPickerOpen: (open, cx) => this.changeState(cx, () => (this.picker = open)),
         recordMenu: this.recordMenu,

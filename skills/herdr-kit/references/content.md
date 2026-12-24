@@ -39,7 +39,7 @@ A collapsible band whose body animates to `rows.length × rowHeight`, so `rowHei
 
 ## Detail headers and documents
 
-- `metadataGrid(t, { id, cells, decorateSlot? })`: one row of labeled values separated by rules. A cell is `{ id, label, value, leading?, tooltip?, enabled?, wrap?, elementId?, slotId? }`; values truncate with the full text in the tooltip. Make a cell editable by wrapping it in a `menuPopover` through `wrap`; `enabled: false` dims a value that cannot be edited now.
+- `metadataGrid(t, { id, cells, decorateSlot? })`: labeled values separated by rules, wrapping onto more lines before a cell gets narrower than `METADATA_GRID.minCellWidth` (110 px). A cell is `{ id, label, value, leading?, tooltip?, enabled?, wrap?, elementId?, slotId? }`; values truncate with the full text in the tooltip. Make a cell editable by wrapping it in a `menuPopover` through `wrap`; `enabled: false` dims a value that cannot be edited now.
 - `documentCard(t, { id, text, open, toggle, previewHeight, surface, title?, empty? })`: markdown collapsed to a faded preview. `previewHeight` is `DOCUMENT.previewViewportRatio` × the window height for Tasks parity; `surface` is the paint behind the card, `t.surface` in a pane and `t.popover` in an overlay.
 
 ## Empty, error and loading

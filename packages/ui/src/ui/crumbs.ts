@@ -2,11 +2,13 @@
 import { div, svg, type Context, type Element } from "gpui-kit";
 import { h_flex, type InputState, v_flex } from "gpui-base";
 import { HERDR_ICONS } from "../icons";
+import type { LayoutFit } from "../layout-fit";
 import { MENU } from "../menu-metrics";
-import { CRUMB, PANEL, PICKER, TEXT, TITLE } from "../tokens";
+import { CRUMB, MENU_ROW_STYLE, PANEL, PICKER, TEXT, TITLE } from "../tokens";
 import { BUTTON_STYLE } from "../toolbar";
 import { foldChevron } from "./cards";
-import { menuInput } from "./menu";
+import { measure } from "./measure";
+import { menuInput, menuPanel } from "./menu";
 import { menuPopover, menuScrollList } from "./popover";
 import { dataColor } from "./data-color";
 import { letThrough, type Hold, type Theme } from "./theme";
@@ -20,17 +22,56 @@ export const crumbSeparator = (t: Theme): Element =>
   div().flex_none().text_color(t.dim).child(CRUMB.separator);
 
 /**
+ * What the trail knows about a crumb it was given: an {@link Element} can't be read back, so
+ * {@link crumb} and {@link crumbPicker} record it here.
+ */
+type CrumbMeta = {
+  current: boolean;
+  /**
+   * Set by the band while the crumb sits in its overflow menu, to close it on navigation.
+   */
+  dismiss?: (cx: Context) => void;
+};
+
+const crumbMeta = new WeakMap<Element, CrumbMeta>();
+
+/**
+ * How a {@link crumbBand} collapses when its crumbs don't fit.
+ */
+export type CrumbOverflow = {
+  /**
+   * The view's measured widths and menu state, created outside render.
+   */
+  fit: LayoutFit;
+  /**
+   * The press hold for the "…" crumb.
+   */
+  hold?: Hold;
+};
+
+/**
  * The band under the top bar, ruled off above and below, holding the crumbs with a separator
- * between each.
+ * between each. It clips; given `overflow`, a trail that doesn't fit keeps its first crumb and
+ * the current one (the last marked `current`, else the last) and collapses the others into a
+ * "…" crumb that opens a menu of them.
  * @param t The theme.
  * @param crumbs The crumbs, root first.
- * @param id The band's id; default `breadcrumb`.
+ * @param id The band's id; default `breadcrumb`. Its parts are `<id>-slot-<index>`,
+ *   `<id>-more`, `<id>-more-menu` and `<id>-more-menu-list`.
+ * @param overflow How to collapse; omit it to only clip.
  * @returns The band.
  */
-export function crumbBand(t: Theme, crumbs: readonly Element[], id = "breadcrumb"): Element {
-  return h_flex()
+export function crumbBand(
+  t: Theme,
+  crumbs: readonly Element[],
+  id = "breadcrumb",
+  overflow?: CrumbOverflow,
+): Element {
+  const band = h_flex()
     .id(id)
     .flex_none()
+    .min_w_0()
+    .overflow_hidden()
     .h(CRUMB.height)
     .px(PANEL.padding)
     .gap(CRUMB.gap)
@@ -39,10 +80,96 @@ export function crumbBand(t: Theme, crumbs: readonly Element[], id = "breadcrumb
     .border_b(1)
     .border_color(t.border)
     .text_size(TEXT.label)
-    .text_color(t.muted)
-    .children(
-      crumbs.flatMap((crumb, index) => (index === 0 ? [crumb] : [crumbSeparator(t), crumb])),
-    );
+    .text_color(t.muted);
+  const separated = (items: readonly Element[]) =>
+    items.flatMap((item, index) => (index === 0 ? [item] : [crumbSeparator(t), item]));
+  // With two crumbs or fewer there is no level to hide.
+  if (overflow === undefined || crumbs.length < 3) return band.children(separated(crumbs));
+
+  const { fit } = overflow;
+  // The root is never "the current page" here: with nothing else marked, the trail's end stays.
+  const current = crumbs.reduce(
+    (found, item, index) => (index > 0 && crumbMeta.get(item)?.current === true ? index : found),
+    -1,
+  );
+  const kept = current === -1 ? crumbs.length - 1 : current;
+  const slotId = (index: number) => `${id}-slot-${index}`;
+  const slot = (index: number) =>
+    measure(fit, slotId(index), h_flex().flex_none()).child(crumbs[index]!);
+  const widths = crumbs.map((_, index) => fit.width(slotId(index)));
+  const bandWidth = fit.width(id);
+  // Unknown widths count as fitting, so the first layout measures every crumb in place.
+  const needed =
+    PANEL.padding * 2 +
+    widths.reduce<number>((sum, width) => sum + (width ?? 0), 0) +
+    (crumbs.length - 1) * (CRUMB.separatorWidth + CRUMB.gap * 2);
+  const collapsed = bandWidth !== undefined && needed > bandWidth;
+  measure(fit, id, band);
+
+  if (!collapsed) {
+    fit.setOpen(id, false);
+    return band.relative().children(separated(crumbs.map((_, index) => slot(index))));
+  }
+
+  const hidden = crumbs.map((_, index) => index).filter((i) => i !== 0 && i !== kept);
+  const open = fit.isOpen(id);
+  const close = (cx: Context) => {
+    fit.setOpen(id, false);
+    cx.notify();
+  };
+  const hold = overflow.hold ?? letThrough;
+  const more = menuPopover({
+    id: `${id}-more-menu`,
+    anchor: "top_left",
+    open,
+    onOpenChange: (next, cx) => {
+      fit.setOpen(id, next);
+      cx.notify();
+    },
+    trigger: hold(
+      h_flex()
+        .id(`${id}-more`)
+        .flex_none()
+        .cursor_pointer()
+        .hover((style) => style.text_color(t.foreground))
+        .tooltip("Show hidden levels")
+        .child(CRUMB.ellipsis),
+    ),
+    menu: () =>
+      menuPanel(t, MENU.width)
+        .id(`${id}-more-menu-list`)
+        .text_size(TEXT.label)
+        .text_color(t.muted)
+        .children(
+          hidden.map((index) => {
+            const item = crumbs[index]!;
+            const meta = crumbMeta.get(item);
+            if (meta !== undefined) meta.dismiss = close;
+            return (
+              h_flex()
+                .h(MENU.row)
+                .flex_none()
+                .px(MENU_ROW_STYLE.paddingX)
+                .items_center()
+                // A crumb the caller wrapped can't be told to close the menu; the release can.
+                .when(meta === undefined, (el) => el.on_mouse_up("left", (_event, cx) => close(cx)))
+                .child(item)
+            );
+          }),
+        ),
+  });
+  return (
+    band
+      .relative()
+      .children(separated([slot(0), more, slot(kept)]))
+      // While the menu is shut, the hidden crumbs stay laid out below the clipped band, so their
+      // widths stay current when the trail changes.
+      .when(!open, (el) =>
+        el.child(
+          h_flex().absolute().top(CRUMB.height).left(0).opacity(0).children(hidden.map(slot)),
+        ),
+      )
+  );
 }
 
 /**
@@ -82,6 +209,7 @@ export function crumb(t: Theme, options: CrumbOptions): Element {
   const { onClick } = options;
   const hold = options.hold ?? letThrough;
   const label = div().child(options.label);
+  const meta: CrumbMeta = { current: options.current === true };
   const item = h_flex()
     .id(options.id)
     .min_w_0()
@@ -93,11 +221,16 @@ export function crumb(t: Theme, options: CrumbOptions): Element {
       el
         .cursor_pointer()
         .hover((s) => s.text_color(t.foreground))
-        .on_click((_event, cx) => onClick!(cx)),
+        .on_click((_event, cx) => {
+          meta.dismiss?.(cx);
+          onClick!(cx);
+        }),
     )
     .when(options.icon !== undefined, (el) => el.child(options.icon!))
     .child(options.truncate === false ? label.flex_none() : label.min_w_0().truncate());
-  return onClick === undefined ? item : hold(item);
+  const built = onClick === undefined ? item : hold(item);
+  crumbMeta.set(built, meta);
+  return built;
 }
 
 /**
@@ -211,6 +344,7 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
         el.child(svg(HERDR_ICONS.check).size(BUTTON_STYLE.iconSize).flex_none()),
       );
   };
+  const meta: CrumbMeta = { current: options.current };
   const label = hold(
     h_flex()
       .id(`${options.id}-crumb`)
@@ -221,7 +355,10 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
       .text_color(options.current ? t.foreground : t.muted)
       .hover((style) => style.text_color(t.foreground))
       .tooltip(`Browse ${chosenName}`)
-      .on_click((_event, cx) => options.browse(cx))
+      .on_click((_event, cx) => {
+        meta.dismiss?.(cx);
+        options.browse(cx);
+      })
       .when(chosen?.icon !== undefined, (el) => el.child(optionIcon(t, chosen!)))
       .child(div().min_w_0().truncate().child(chosenName)),
   );
@@ -234,7 +371,7 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
     .rounded(PICKER.chevronRadius)
     .tooltip(options.switchTooltip ?? `Switch ${options.id}`)
     .child(foldChevron(t, true));
-  return h_flex()
+  const picker = h_flex()
     .gap(2)
     .items_center()
     .min_w_0()
@@ -277,6 +414,8 @@ export function crumbPicker(t: Theme, options: CrumbPickerOptions): Element {
         },
       }),
     );
+  crumbMeta.set(picker, meta);
+  return picker;
 }
 
 /**
@@ -309,7 +448,30 @@ export type TitleRowOptions = {
    * Adds caller-owned interaction to the title slot without affecting trailing controls.
    */
   decorateTitle?: (slot: Element) => Element;
+  /**
+   * The view's measured widths, created outside render. With it, a title that can't fit beside
+   * the identifier and the trailing control drops to its own full-width line under them.
+   */
+  fit?: LayoutFit;
 };
+
+/**
+ * Whether the title has too little room beside what shares its line. Needs one layout first.
+ */
+function titleStacks(options: TitleRowOptions, id: string, trailingId: string): boolean {
+  const { fit, title } = options;
+  const width = fit?.width(id);
+  if (fit === undefined || width === undefined) return false;
+  const beside = [
+    hasLead(options) ? fit.width(`${id}-lead`) : undefined,
+    options.trailing === undefined ? undefined : fit.width(trailingId),
+  ].filter((part) => part !== undefined);
+  const room = beside.reduce((left, part) => left - part - TITLE.gap, width - PANEL.padding * 2);
+  return room < Math.min(TITLE.minWidth, title.length * TITLE.characterWidth);
+}
+
+const hasLead = (options: TitleRowOptions): boolean =>
+  options.icon !== undefined || (options.identifier ?? "") !== "";
 
 /**
  * The page's title in a row of its own under the breadcrumb band, ruled off below.
@@ -319,10 +481,21 @@ export type TitleRowOptions = {
  */
 export function titleRow(t: Theme, options: TitleRowOptions): Element {
   const id = options.id ?? "page-title";
+  const trailingId = options.trailingId ?? `${id}-trailing`;
+  const { fit } = options;
   const lineBox = (partId: string, child: Element) =>
     h_flex().id(partId).flex_none().h(TITLE.lineHeight).items_center().child(child);
-  const title = div().flex_1().min_w_0().text_color(t.foreground).child(options.title);
-  return h_flex()
+  const title = div().min_w_0().text_color(t.foreground).child(options.title);
+  const stacked = titleStacks(options, id, trailingId);
+  const lead: Element[] = [];
+  if (options.icon !== undefined) lead.push(lineBox(`${id}-icon`, options.icon));
+  if ((options.identifier ?? "") !== "")
+    lead.push(div().flex_none().text_color(t.muted).child(options.identifier!));
+  const trailing =
+    options.trailing === undefined ? undefined : lineBox(trailingId, options.trailing);
+  const slot = (stacked ? title.w_full() : title.flex_1()) as Element;
+  const decorated = options.decorateTitle?.(slot) ?? slot;
+  const row = h_flex()
     .id(id)
     .flex_none()
     .min_w_0()
@@ -333,14 +506,26 @@ export function titleRow(t: Theme, options: TitleRowOptions): Element {
     .border_b(1)
     .border_color(t.border)
     .text_size(TITLE.textSize)
-    .font_semibold()
-    .when(options.icon !== undefined, (el) => el.child(lineBox(`${id}-icon`, options.icon!)))
-    .when(options.identifier !== undefined && options.identifier !== "", (el) =>
-      el.child(div().flex_none().text_color(t.muted).child(options.identifier!)),
-    )
-    .child(options.decorateTitle?.(title) ?? title)
-    .when(options.trailing !== undefined, (el) =>
-      el.child(lineBox(options.trailingId ?? `${id}-trailing`, options.trailing!)),
+    .font_semibold();
+  if (fit === undefined)
+    return row
+      .children([...lead, decorated])
+      .when(trailing !== undefined, (el) => el.child(trailing!));
+
+  // The lead is grouped so it can be measured as one; the trailing box is measured in place.
+  const group =
+    lead.length === 0
+      ? []
+      : [
+          measure(fit, `${id}-lead`, h_flex().flex_none().gap(TITLE.gap).items_start()).children(
+            lead,
+          ),
+        ];
+  const end = trailing === undefined ? [] : [measure(fit, trailingId, trailing)];
+  return measure(fit, id, row)
+    .when(stacked, (el) => el.flex_wrap())
+    .children(
+      stacked ? [...group, div().flex_1(), ...end, decorated] : [...group, decorated, ...end],
     );
 }
 
