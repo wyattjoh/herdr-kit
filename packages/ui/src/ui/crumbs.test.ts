@@ -3,6 +3,7 @@ import { byId, nodeOf, texts } from "@wyattjoh/herdr-dev/test/renderer";
 import { div, type Element } from "gpui-kit";
 import { LayoutFit } from "../layout-fit";
 import { THEME as t } from "../test/theme";
+import { PANEL, TITLE } from "../tokens";
 import { crumb, crumbBand, crumbPicker, recordHeader, titleRow } from "./crumbs";
 
 test("recordHeader stacks the bands and decorates only the title slot", () => {
@@ -173,4 +174,83 @@ test("crumbBand closes its menu when a hidden picker picks", () => {
   byId(render(), "project-Kit")!.click!({}, cx);
   expect(picked).toEqual(["Kit"]);
   expect(fit.isOpen("breadcrumb")).toBe(false);
+});
+
+/** A trail ending in a project picker, laid out with its own parts 80 px wide and `last` at the end. */
+const projectBand = (last: number) => {
+  const fit = new LayoutFit();
+  const render = () =>
+    crumbBand(
+      t,
+      [
+        ...trail().slice(0, 2),
+        crumbPicker(t, {
+          id: "project",
+          any: "All",
+          choices: [{ name: "Platform Reliability and Developer Experience" }],
+          chosen: "Platform Reliability and Developer Experience",
+          open: false,
+          current: true,
+          browse: () => {},
+          pick: () => {},
+          setOpen: () => {},
+        }),
+      ],
+      "breadcrumb",
+      { fit },
+    );
+  const measureAll = (width: number) => {
+    const root = render();
+    layout(root, "breadcrumb", width);
+    layout(root, "breadcrumb-slot-0", 80);
+    layout(root, "breadcrumb-slot-1", 80);
+    layout(root, "breadcrumb-slot-2", last);
+    return render();
+  };
+  return { fit, measureAll };
+};
+
+test("crumbBand shrinks the current picker's label, never its chevron, once collapsed", () => {
+  const root = projectBand(300).measureAll(260);
+  const current = byId(root, "breadcrumb-current")!;
+  expect(current.calls).toContain("min_w_0");
+  expect(current.calls).not.toContain("flex_none");
+  expect(byId(current, "project-chevron")!.calls).toContain("flex_none");
+  expect(byId(current, "project-crumb")!.calls).toContain("min_w_0");
+});
+
+test("crumbBand keeps measuring the shrunk crumb at its full width", () => {
+  const { fit, measureAll } = projectBand(300);
+  const collapsed = measureAll(260);
+  // What is measured is the copy outside the band, not the shrunk crumb.
+  const slot = byId(collapsed, "breadcrumb-slot-2")!;
+  expect(byId(slot, "project-crumb")).toBeUndefined();
+  expect(texts(slot)).toEqual(["Platform Reliability and Developer Experience"]);
+  expect(fit.width("breadcrumb-slot-2")).toBe(300);
+
+  expect(byId(measureAll(600), "breadcrumb-more")).toBeUndefined();
+  expect(byId(measureAll(260), "breadcrumb-more")).toBeDefined();
+});
+
+test("crumbBand collapses one pixel under what the trail needs", () => {
+  const { measureAll } = projectBand(100);
+  let needed = 260;
+  while (byId(measureAll(needed), "breadcrumb-more") !== undefined) needed += 1;
+  expect(needed).toBeGreaterThan(260);
+  expect(byId(measureAll(needed - 1), "breadcrumb-more")).toBeDefined();
+  expect(byId(measureAll(needed), "breadcrumb-more")).toBeUndefined();
+});
+
+test("titleRow gives a long title its own line when less than 160 px is left beside it", () => {
+  const at = (width: number) => {
+    const fit = new LayoutFit();
+    const first = header(fit);
+    layout(first, "page-title", width);
+    layout(first, "page-title-lead", 40);
+    layout(first, "page-title-trailing", 90);
+    return nodeOf(header(fit)).calls.includes("flex_wrap");
+  };
+  const room = 40 + 90 + TITLE.gap * 2 + PANEL.padding * 2;
+  expect(at(room + 159)).toBe(true);
+  expect(at(room + 160)).toBe(false);
 });

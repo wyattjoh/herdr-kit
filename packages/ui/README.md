@@ -65,7 +65,7 @@ render() {
 }
 ```
 
-With `fit`, a title with less than `TITLE.minWidth` (120 px) beside the identifier and trailing control takes its own full-width line under them. A breadcrumb trail that doesn't fit keeps its first crumb and the current one (the last marked `current`) and collapses the rest into a "…" crumb that opens a menu of them. Without `fit`, the title stays inline and the band only clips.
+With `fit`, a title with less than `TITLE.minWidth` (160 px) beside the identifier and trailing control takes its own full-width line under them. A breadcrumb trail that doesn't fit keeps its first crumb and the current one (the last marked `current`) and collapses the rest into a "…" crumb that opens a menu of them. The current crumb's label then truncates to fit, so a picker's chevron stays in view; a crumb with its own icon or `truncate: false` keeps its width. Without `fit`, the title stays inline and the band only clips.
 
 ## Pending overlay
 

@@ -37,7 +37,7 @@ A tab-row toggle that shows or hides something, lit with `LIT_STYLE` while it is
 
 ## Breadcrumbs
 
-- `crumbBand(t, crumbs, id?, overflow?)` lays crumbs root first, inserts the separators and clips. Pass `overflow: { fit, hold? }`, with a `LayoutFit` the view owns, to keep the first and current crumbs whole when the trail doesn't fit and collapse the others into a "…" menu.
+- `crumbBand(t, crumbs, id?, overflow?)` lays crumbs root first, inserts the separators and clips. Pass `overflow: { fit, hold? }`, with a `LayoutFit` the view owns, to keep the first and current crumbs when the trail doesn't fit (the current one's label truncates, unless it has its own icon or `truncate: false`) and collapse the others into a "…" menu.
 - `crumb(t, { id, label, icon?, current?, onClick?, tooltip?, truncate?, hold? })`: `icon` is an `Element`; mark the last crumb `current`; set `truncate: false` for keys like `#42` that must keep their width.
 - `crumbPicker(t, options)` is a crumb whose chevron opens a list of alternatives. It is fully controlled: `open` with `setOpen(open, cx)`, `chosen` (a choice's `key`, else its `name`; omitted means the `any` choice), `pick(key | undefined, cx)`, and `browse(cx)` when the crumb itself is pressed. Choices are `{ name, key?, icon?, color? }`. For a searchable list pass `search: { input, query, context }`: the view owns the `InputState` and keeps `query` in sync; filtering never changes the chosen label.
 
