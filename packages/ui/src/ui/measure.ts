@@ -11,5 +11,5 @@ import type { LayoutFit } from "../layout-fit";
  */
 export const measure = (fit: LayoutFit, id: string, element: Element): Element =>
   element.id(id).on_size_change((size, cx) => {
-    if (fit.measured(id, size.width)) cx.notify();
+    if (fit.record(id, size.width)) cx.notify();
   });

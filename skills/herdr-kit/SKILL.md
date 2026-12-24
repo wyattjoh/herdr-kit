@@ -17,7 +17,7 @@ A mod screen built from `@wyattjoh/herdr-ui` should look and behave like the Tas
 ## Rules every component shares
 
 - **Theme.** Read `theme() as Theme` once per `render` and pass it first to every element function. Map domain states to tones with `toneMap({ running: "active", … })`. Options disagree on whether they take a tone, a theme role or a color; [foundations](references/foundations.md#tones-roles-and-colors) lists which.
-- **Controlled state.** Components hold no state. The view keeps open, selected and applied flags, passes them in, and its handlers change them and call `cx.notify()`. Create `InputState`, `ScrollHandle`, `PendingReveal` and `LayoutFit` in `init` or another non-render path.
+- **Controlled state.** Components hold no state. The view keeps open, selected and applied flags, passes them in (the one exception: `crumbBand`'s "…" menu keeps its open flag in the view's `LayoutFit`), and its handlers change them and call `cx.notify()`. Create `InputState`, `ScrollHandle`, `PendingReveal` and `LayoutFit` in `init` or another non-render path.
 - **Inert by omission.** Leaving out `onClick` (or `onChange`) makes `button`, `listRow`, `menuRow`, `crumb`, `toggleChip`, `togglePill` and `switchControl` inert, so pass a handler only when the action is available.
 - **Pane or floating overlay.** Decide once per mod and thread the choice through:
 

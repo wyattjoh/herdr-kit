@@ -24,7 +24,7 @@ export class LayoutFit {
    * @param width Its width.
    * @returns Whether it changed, so a redraw is needed.
    */
-  measured(id: string, width: number): boolean {
+  record(id: string, width: number): boolean {
     if (this.widths.get(id) === width) return false;
     this.widths.set(id, width);
     return true;
